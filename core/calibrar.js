@@ -69,8 +69,10 @@ function calibrar(next = () => menu()){
       return;
     }
     if (doneT) {
+      roundRect(.19,.205,.62,.3,.06);
+      ctx.fillStyle="rgba(20,14,66,.85)"; ctx.fill();
       text("¡Listo!", .5, .3, .12, "#3ddc97");
-      text("Ahora llegas con las manos a toda la pantalla", .5, .44, .04);
+      text("Ya llegas a toda la pantalla", .5, .44, .045);
       if (now - doneT > 1500) scene = next();
       return;
     }
@@ -85,7 +87,11 @@ function calibrar(next = () => menu()){
     }
     const ayudaSim = ["Pon el ratón en el centro", "Mantén la tecla S", "Mantén A y D a la vez"];
     const h = mode === "sim" ? ayudaSim[step] : st.hint();
-    if (h) text(h, .5, .27, .045, good ? "#3ddc97" : "#ffffff");
+    if (h) {
+      roundRect(.24,.23,.52,.082,.041);
+      ctx.fillStyle="rgba(20,14,66,.87)"; ctx.fill();
+      text(h, .5, .27, .045, good ? "#71ffcd" : "#ffffff","center",.49);
+    }
     // Barra de progreso mientras se mantiene la postura
     if (good) holdT ??= now; else holdT = null;
     const k = holdT ? clamp((now - holdT) / HOLD, 0, 1) : 0;

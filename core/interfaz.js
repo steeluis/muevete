@@ -85,18 +85,30 @@ const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const BTN = (x, y, label, onPick, color="#5ab4ff", w=.26, h=.15, extra={}) =>
   ({ x, y, w, h, label, onPick, color, size:.05, ...extra });
 
+let paginaMenu = 0;
 function menu(){
-  const cols = JUEGOS.length > 4 ? 3 : 2;
-  const paso = .94 / cols;
-  const btns = JUEGOS.map((g,i) => ({
-    x:.04 + (i%cols)*paso, y:.21 + Math.floor(i/cols)*.29, w:paso-.02, h:.25,
+  const paginas = Math.ceil(JUEGOS.length/4);
+  const juegos = JUEGOS.slice(paginaMenu*4, paginaMenu*4+4);
+  const btns = juegos.map((g,i) => ({
+    x:i === juegos.length-1 && i%2 === 0 ? .29 : .065 + (i%2)*.45,
+    y:.21 + Math.floor(i/2)*.29, w:.42, h:.25,
     label:g.label, sub:g.sub, icono:g.icono, color:g.color, onPick: () => { scene = play(g.make); }
   }));
-  btns.push(BTN(.2, .8, "Cambiar jugadora", () => { empezarSesion(); }, "#3ddc97", .28, .12));
-  btns.push(BTN(.52, .8, "Ajustes", () => { scene = settings(); }, "#8a94c7", .28, .12));
+  btns.push(BTN(.065, .8, "Cambiar jugadora", () => { paginaMenu=0; empezarSesion(); }, "#3ddc97", .26, .12));
+  if (paginas > 1) {
+    const siguiente = (paginaMenu+1)%paginas;
+    btns.push(BTN(.35,.8,siguiente ? "Más juegos →" : "← Volver", () => {
+      paginaMenu=siguiente; scene=menu();
+    }, "#ffe466", .3, .12));
+  }
+  btns.push(BTN(.675, .8, "Ajustes", () => { scene = settings(); }, "#8a94c7", .19, .12));
   return { draw(now){
     drawBg("menu", now); drawSkeleton(null, .23);
     text("Muévete", .5, .09, .08, "#ffd23f");
+    if (paginas > 1) {
+      roundRect(.85,.048,.12,.08,.04); ctx.fillStyle="#211755"; ctx.fill();
+      text(`${paginaMenu+1} / ${paginas}`,.91,.09,.045);
+    }
     if (PERFIL) text(`Juega: ${PERFIL.color}`, .04, .06, .04, AV.body, "left", .3);
     text("Deja la mano sobre un juego hasta llenar el círculo", .5, .16, .035, "#c9d1f0");
     holdButtons(btns, now);

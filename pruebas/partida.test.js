@@ -51,5 +51,23 @@ for (const lado of [-1,0,1]) {
   readBody(t+=33); actualizarAcciones(t);
   assert.equal(ACC.inclinacion,lado);
 }
+// Menú con siete juegos. Cambiar de página, soltar la mano y volver.
+const PERFIL = null;
+function drawBg(){}
+const fichas = [];
+function ficha(b){ fichas.push(b.label); }
+for (let i=0;i<7;i++) JUEGOS.push({label:String(i), icono:"prueba"});
+scene=menu(); mouse={x:.5,y:.86};
+avanzar(33);
+assert.deepEqual(fichas.splice(0),["0","1","2","3"]);
+avanzar(HOLD_MS+1);
+fichas.length=0;
+avanzar(33);
+assert.deepEqual(fichas.splice(0),["4","5","6"]);
+avanzar(HOLD_MS+1);
+assert.equal(paginaMenu,1,"mantener la mano no vuelve a la primera página");
+mouse={x:.5,y:.15}; avanzar(33);
+mouse={x:.5,y:.86}; avanzar(33); avanzar(HOLD_MS+1);
+assert.equal(paginaMenu,0);
 `, entorno);
 console.log("partida: todo bien");
