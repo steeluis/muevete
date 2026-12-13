@@ -35,10 +35,7 @@ function gamePoses(){
         else holdT = null;
         if (!result && now - curT > limit) { result = "fail"; resT = now; sonido("mal"); }
         // La pareja de Muvi se coloca al lado contrario para no tapar el cuerpo.
-        ctx.save();
-        ctx.translate(cx*W,.56*H); ctx.scale(.68,.68); ctx.translate(-cx*W,-.56*H);
-        dibujarEjemplo(cx,cur.ejemplo,1);
-        ctx.restore();
+        dibujarEjemplo(cx,cur.ejemplo,1,.68);
         if (holdT !== null) {
           ctx.strokeStyle="#6effc7"; ctx.lineWidth=.014*H;
           ctx.beginPath(); ctx.arc(cx*W,.58*H,.30*H,-Math.PI/2,-Math.PI/2+Math.min(1,(now-holdT)/500)*Math.PI*2); ctx.stroke();

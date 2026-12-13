@@ -78,7 +78,13 @@ function calibrar(next = () => menu()){
     const good = poseValida && st.check();
     text(`Paso ${step + 1} de ${steps.length}`, .5, .07, .03, "#c9d1f0");
     text(st.title, .5, .16, .08, "#ffd23f");
-    const h = st.hint();
+    if (step > 0) {
+      // La sombra se mantiene en la postura que se está midiendo.
+      const ejemplo = DEMOS.posturas[step === 1 ? 1 : 0].pose(.5);
+      dibujarEjemplo(.82, ejemplo, .88, .66);
+    }
+    const ayudaSim = ["Pon el ratón en el centro", "Mantén la tecla S", "Mantén A y D a la vez"];
+    const h = mode === "sim" ? ayudaSim[step] : st.hint();
     if (h) text(h, .5, .27, .045, good ? "#3ddc97" : "#ffffff");
     // Barra de progreso mientras se mantiene la postura
     if (good) holdT ??= now; else holdT = null;

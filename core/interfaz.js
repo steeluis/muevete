@@ -24,12 +24,16 @@ function instruccion(t, color="#ffd23f"){
 function noBodyWarning(){ if (!body) text("No te veo: colócate delante de la cámara", .5, .5, .05, "#ff4d6d"); }
 
 // Botones que se pulsan dejando la mano encima
+let ultimaPulsacion = null;
 function holdButtons(btns, now, soloCerca = false){
   // soloCerca: en los juegos, la mano solo se dibuja al acercarla al botón (si no, flota suelta sobre el juego)
   // Solo se carga UN botón a la vez. Si ya hay uno cargándose, manda ese mientras alguna mano siga encima.
   // Si no hay ninguno, empieza el de la mano más alta (la que se ha levantado para elegir).
   const hs = poseValida ? handsList() : [];
-  const inside = (h, b) => h.x > b.x && h.x < b.x+b.w && h.y > b.y && h.y < b.y+b.h;
+  // No encadenar dos pantallas por dejar la mano en el mismo sitio.
+  const quieta = h => ultimaPulsacion && Math.hypot((h.x-ultimaPulsacion.x)*W/H,h.y-ultimaPulsacion.y)<.085;
+  if (poseNueva && !hs.some(quieta)) ultimaPulsacion = null;
+  const inside = (h, b) => !quieta(h) && h.x > b.x && h.x < b.x+b.w && h.y > b.y && h.y < b.y+b.h;
   let act = btns.find(b => b.t0 && hs.some(h => inside(h, b)));
   if (!act) {
     const mano = [...hs].sort((a, c) => a.y - c.y).find(h => btns.some(b => inside(h, b)));
@@ -48,7 +52,7 @@ function holdButtons(btns, now, soloCerca = false){
       text(b.label, b.x+b.w/2, b.y+b.h*(b.sub ? .38 : .5), b.size || .05, "#f4f6ff", "center", b.w*.9);
       if (b.sub) text(b.sub, b.x+b.w/2, b.y+b.h*.72, .03, "#c9d1f0", "center", b.w*.9);
     }
-    if (k >= 1 && poseNueva) { b.t0 = null; sonido("boton"); b.onPick(); return true; }
+    if (k >= 1 && poseNueva) { ultimaPulsacion = cursor; b.t0 = null; sonido("boton"); b.onPick(); return true; }
   }
   const cerca = (h) => btns.some(b => h.x > b.x - .12 && h.x < b.x+b.w + .12 && h.y > b.y - .12 && h.y < b.y+b.h + .15);
   for (const p of hs) {
@@ -60,6 +64,7 @@ function holdButtons(btns, now, soloCerca = false){
     ctx.lineWidth = 8*DPR; ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.arc(p.x*W, p.y*H, r, 0, 7); ctx.stroke();
     if (k > 0) { ctx.strokeStyle = "#3ddc97"; ctx.beginPath(); ctx.arc(p.x*W, p.y*H, r, -Math.PI/2, -Math.PI/2 + k*2*Math.PI); ctx.stroke(); }
     ctx.globalAlpha = 1;
+    if (quieta(p)) text("↔",p.x,p.y,.07);
   }
   return false;
 }

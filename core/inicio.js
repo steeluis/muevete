@@ -8,7 +8,7 @@ function loop(now){
   else {
     ACC._ev.clear();
     if (!poseValida) ACC._nAg = ACC._nAire = 0;
-  }          // acciones.js: agacharse, saltar, correr...
+  }
   // Las escenas pintan todo el fondo. Conservamos el último dibujo para la pausa automática.
   scene.draw(now);
   if (!scene.sinEncuadre) dibujarEncuadre(now);   // encuadre.js: ventanita con tu silueta

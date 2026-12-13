@@ -36,6 +36,16 @@ assert.equal(cortes,2);
 mode="sim"; mouse={x:.18,y:.62};
 avanzar(100); avanzar(HOLD_MS+1); avanzar(16); avanzar(33);
 assert.deepEqual(tiempos.slice(-2),[1049,1082],"la pausa no consume tiempo de juego");
+// El cursor sigue sobre Seguir. Cambiar de escena no debe pulsar un botón bajo la misma mano.
+let elegidos = 0;
+const siguiente = BTN(.09,.54,"Otro",()=>elegidos++);
+holdButtons([siguiente],t);
+holdButtons([siguiente],t+=HOLD_MS+1);
+assert.equal(elegidos,0);
+mouse={x:.5,y:.3}; readBody(++t); holdButtons([siguiente],t);
+mouse={x:.18,y:.62}; readBody(++t); holdButtons([siguiente],t);
+holdButtons([siguiente],t+=HOLD_MS+1);
+assert.equal(elegidos,1);
 for (const lado of [-1,0,1]) {
   keys.arrowleft=lado===-1; keys.arrowright=lado===1;
   readBody(t+=33); actualizarAcciones(t);

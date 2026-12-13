@@ -55,13 +55,15 @@ function dibujarDemo(tipo, now, cx = .78){
   text(paso.palabra, cx, .14, .06, "#ffd23f");
 }
 
-function dibujarEjemplo(cx, postura, opacidad){
+function dibujarEjemplo(cx, postura, opacidad, escala=1){
+  ctx.save();
+  ctx.translate(cx*W,.56*H); ctx.scale(escala,escala); ctx.translate(-cx*W,-.56*H);
   const real = body, color = { ...AV };
   try {
     body = poseSombra(cx, postura);
     Object.assign(AV, { body:"#ffffff", dark:"#7065b9", light:"#e7e5ff" });
     drawSkeleton(null, opacidad, false);
   } finally {
-    body = real; Object.assign(AV, color);
+    body = real; Object.assign(AV, color); ctx.restore();
   }
 }
