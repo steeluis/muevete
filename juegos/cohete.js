@@ -21,13 +21,20 @@ function gameRocket(){
       if (showCam) drawCamera(.25); drawSkeleton(null, .7);
       // Cohete
       const rx = .5*W, ry = (.62 - Math.min(vel,12)*.012)*H, sz = .09*H;
-      ctx.fillStyle = "#e9ecff"; ctx.beginPath(); ctx.moveTo(rx, ry-sz); ctx.lineTo(rx+sz*.4, ry+sz*.3); ctx.lineTo(rx-sz*.4, ry+sz*.3); ctx.fill();
-      ctx.fillStyle = "#b68cff"; ctx.fillRect(rx-sz*.4, ry+sz*.3, sz*.8, sz*.5);
-      if (vel > .5) { ctx.fillStyle = "#ffb13f"; ctx.beginPath(); ctx.moveTo(rx-sz*.3, ry+sz*.8);
-        ctx.lineTo(rx, ry+sz*(1+vel*.08)); ctx.lineTo(rx+sz*.3, ry+sz*.8); ctx.fill(); }
       const score = Math.round(alt);
+      // Cada 200 metros, el cohete llega a otro planeta. La estela responde al ritmo.
+      for (let i=0; i<Math.floor(vel); i++) {
+        const f = (now/450 + i*.27)%1;
+        ctx.globalAlpha = 1-f;
+        ctx.fillStyle = i%2 ? "#ffac30" : "#fff49e";
+        ctx.beginPath(); ctx.arc(rx+Math.sin(i*8)*sz*.28,ry+sz*(.7+f*2.7),sz*(1-f)*.23,0,7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      figura("cohete",rx,ry,sz*1.35,Math.sin(now/300)*.08);
+      roundRect(.31,.82,.38,.032,.016); ctx.fillStyle="#373267"; ctx.fill();
+      roundRect(.31,.82,.38*(score%200)/200,.032,.016); ctx.fillStyle="#65efd0"; ctx.fill();
       hud(score, (end-now)/1000, `${steps} zancadas`);
-      text(`${score} m`, .5, .88, .06, "#b68cff");
+      text(`Planeta ${1+Math.floor(score/200)} · ${200-score%200} m`, .5, .90, .049, "#f7eaff");
       instruccion(vel < 3 ? "¡Corre o bracea!" : vel < 8 ? "¡Más rápido!" : "¡Genial, sigue así!", vel < 8 ? "#ffd23f" : "#3ddc97");
       noBodyWarning();
       if (now >= end) scene = resultScreen("Cohete", score, gameRocket);

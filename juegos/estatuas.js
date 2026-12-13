@@ -3,22 +3,25 @@
 
 // ---------- 3. Estatuas ----------
 // Sale una postura; tienes 3 segundos para copiarla y mantenerla medio segundo.
+const izqArriba = { lwr:[-.04,-.44], lel:[-.05,-.21] };
+const derArriba = { rwr:[.04,-.44], rel:[.05,-.21] };
 const POSES = [
-  { name:"Brazos arriba", test: (b) => b[LWR].y < b[NOSE].y && b[RWR].y < b[NOSE].y },
-  { name:"Avión (brazos en cruz)", test: (b) => {
+  { name:"Brazos arriba", ejemplo:{ ...izqArriba, ...derArriba }, test: (b) => b[LWR].y < b[NOSE].y && b[RWR].y < b[NOSE].y },
+  { name:"Avión (brazos en cruz)", ejemplo:{ lwr:[-.14,-.23], rwr:[.14,-.23], lel:[-.06,-.12], rel:[.06,-.12] }, test: (b) => {
       const sw = Math.abs(b[RSH].x - b[LSH].x);
       return Math.abs(b[LWR].y - b[LSH].y) < .09 && Math.abs(b[RWR].y - b[RSH].y) < .09 &&
              Math.abs(b[LWR].x - b[RWR].x) > sw*2.5; } },
-  { name:"Mano izquierda arriba", test: (b) => b[LWR].y < b[NOSE].y && b[RWR].y > b[RSH].y },
-  { name:"Mano derecha arriba", test: (b) => b[RWR].y < b[NOSE].y && b[LWR].y > b[LSH].y },
-  { name:"Manos abajo, firmes", test: (b) => { const sw = Math.abs(b[RSH].x - b[LSH].x);
+  { name:"Mano izquierda arriba", ejemplo:izqArriba, test: (b) => b[LWR].y < b[NOSE].y && b[RWR].y > b[RSH].y },
+  { name:"Mano derecha arriba", ejemplo:derArriba, test: (b) => b[RWR].y < b[NOSE].y && b[LWR].y > b[LSH].y },
+  { name:"Manos abajo, firmes", ejemplo:{}, test: (b) => { const sw = Math.abs(b[RSH].x - b[LSH].x);
       return b[LWR].y > b[LSH].y + sw*1.3 && b[RWR].y > b[RSH].y + sw*1.3; } },
 ];
 function gamePoses(){
   return withCountdown("Estatuas", "Copia la postura antes de que se acabe el tiempo.", (t0) => {
-    let score = 0, cur = null, curT = 0, holdT = null, result = null, resT = 0, lastIdx = -1;
+    let cx, score = 0, cur = null, curT = 0, holdT = null, result = null, resT = 0, lastIdx = -1;
     const end = t0 + ROUND_S*1000;
     const next = (now) => { let i; do i = Math.floor(rand(0, POSES.length)); while (i === lastIdx); lastIdx = i;
+      cx = body && body[NOSE].x > .5 ? .19 : .81;
       cur = POSES[i]; curT = now; holdT = null; result = null; };
     next(t0);
     return { interrumpir(){ holdT = null; }, draw(now){
@@ -31,6 +34,15 @@ function gamePoses(){
         if (ok) { holdT ??= now; if (poseNueva && now - holdT > 500) { result = "ok"; resT = now; sonido("bien"); score += 1 + Math.round((limit - (now-curT))/1000); } }
         else holdT = null;
         if (!result && now - curT > limit) { result = "fail"; resT = now; sonido("mal"); }
+        // La pareja de Muvi se coloca al lado contrario para no tapar el cuerpo.
+        ctx.save();
+        ctx.translate(cx*W,.56*H); ctx.scale(.68,.68); ctx.translate(-cx*W,-.56*H);
+        dibujarEjemplo(cx,cur.ejemplo,1);
+        ctx.restore();
+        if (holdT !== null) {
+          ctx.strokeStyle="#6effc7"; ctx.lineWidth=.014*H;
+          ctx.beginPath(); ctx.arc(cx*W,.58*H,.30*H,-Math.PI/2,-Math.PI/2+Math.min(1,(now-holdT)/500)*Math.PI*2); ctx.stroke();
+        }
         instruccion(cur.name, "#3ddc97");
         const k = clamp((now-curT)/limit, 0, 1);
         ctx.fillStyle = "#2e3760"; ctx.fillRect(.25*W, .28*H, .5*W, .02*H);

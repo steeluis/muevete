@@ -48,10 +48,17 @@ function poseSombra(cx, d){
 function dibujarDemo(tipo, now, cx = .78){
   const pasos = DEMOS[tipo]; if (!pasos) return;
   const n = Math.floor(now / PASO_DEMO_MS), paso = pasos[n % pasos.length], f = (now % PASO_DEMO_MS) / PASO_DEMO_MS;
-  const real = body, color = { ...AV };
-  body = poseSombra(cx, paso.pose(f));
-  Object.assign(AV, { body:"#ffffff", dark:"#c9d1f0", light:"#ffffff" });
-  drawSkeleton(null, .35, false);
-  body = real; Object.assign(AV, color);
+  dibujarEjemplo(cx, paso.pose(f), .65);
   text(paso.palabra, cx, .14, .06, "#ffd23f");
+}
+
+function dibujarEjemplo(cx, postura, opacidad){
+  const real = body, color = { ...AV };
+  try {
+    body = poseSombra(cx, postura);
+    Object.assign(AV, { body:"#ffffff", dark:"#7065b9", light:"#e7e5ff" });
+    drawSkeleton(null, opacidad, false);
+  } finally {
+    body = real; Object.assign(AV, color);
+  }
 }

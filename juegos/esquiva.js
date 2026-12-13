@@ -33,15 +33,24 @@ function gameDodge(){
         const s = .15 + .85*k*k;                // tamaño en perspectiva
         ctx.globalAlpha = clamp(.6 + k, 0, 1);   // visibles desde lejos
         if (w.type === "duck") {
-          const y = .5 - .5*s*.55;              // barra a la altura de la cabeza
+          const y = .5 - .5*s*.4;              // barra a la altura de la cabeza
           ctx.fillStyle = "#ff4d6d"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3*DPR;
           ctx.fillRect((.5-s/2)*W, (y-.04*s)*H, s*W, .08*s*H); ctx.strokeRect((.5-s/2)*W, (y-.04*s)*H, s*W, .08*s*H);
+          if (k > .3) text("↓",.5,.57,.13);
         } else {
           // Un solo bloque, más estrecho que un carril (ocupa el 70 %)
           const bw = s*BLOQUE_ANCHO, bx = .5 + (w.x - .5)*s;   // en perspectiva: crece desde el centro
           ctx.fillStyle = "#5ab4ff"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3*DPR;
           ctx.beginPath(); ctx.roundRect((bx - bw/2)*W, (.5 - s/2)*H, bw*W, s*H, .02*H); ctx.fill(); ctx.stroke();
-          if (k > .3) { ctx.globalAlpha = 1; text(w.x < .5 ? "→" : "←", bx, .9, .07, "#5ab4ff"); }
+          if (k > .3) {
+            // Muestra un destino libre y el sentido del movimiento desde lejos.
+            const d = w.x < .5 ? 1 : -1;
+            const tx = .5+d*.27;
+            ctx.globalAlpha = 1;
+            ctx.beginPath(); ctx.ellipse(tx*W,.85*H,.095*W,.042*H,0,0,7);
+            ctx.fillStyle="#15455e"; ctx.fill(); ctx.strokeStyle="#66ffe2"; ctx.stroke();
+            text(d>0 ? "→" : "←",tx,.77,.13,"#66ffe2");
+          }
         }
         ctx.globalAlpha = 1;
         if (k >= 1 && poseNueva && !w.done) { w.done = true;
