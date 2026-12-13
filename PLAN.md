@@ -11,4 +11,6 @@ Documento vivo: https://claude.ai/artifact/9cRaUBjpvqcRFhb2Zz9D3A
 | 5. Más juegos | Ampliar la colección | Al menos 6 juegos |
 | 6. Versión 2 (opcional) | Menos retardo, varios jugadores | Dos jugadores sin retardo apreciable |
 
-Primera tarea: botón de pausa con Seguir / Reiniciar / Salir al menú.
+## Piloto del fork
+
+La pausa ya está implementada. En esta rama, las fases 1, 2 y 4 necesitan verificación en el salón. La fase 3 incorpora guías visuales para los cuatro juegos. La fase 5 llega a seis con Aros y Eco. Antes de integrar, seguir la [prueba de salón por edades](docs/REVISION-PLAN.md) y contrastar las [ideas de otros juegos](docs/COMPETENCIA.md) con lo que apetezca repetir.
