@@ -37,5 +37,5 @@ function gameRocket(){
 
 
 // Aparece en el menú
-JUEGOS.push({ label:"Cohete", sub:"Corre o bracea para subir", color:"#b68cff", make: gameRocket,
+JUEGOS.push({ label:"Cohete", icono:"cohete", sub:"¡Corre!", color:"#b68cff", make: gameRocket,
   puntos:["hombros","manos","piernas"], demo:"correr" });   // lo que se ve en la ventanita de encuadre durante el juego

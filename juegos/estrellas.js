@@ -37,5 +37,5 @@ function gameStars(){
 
 
 // Aparece en el menú
-JUEGOS.push({ label:"Estrellas", sub:"Toca estrellas, evita bombas", color:"#ffd23f", make: gameStars,
+JUEGOS.push({ label:"Estrellas", icono:"estrella", sub:"¡Atrapa!", color:"#ffd23f", make: gameStars,
   puntos:["hombros","manos"], demo:"manos" });   // lo que se ve en la ventanita de encuadre durante el juego

@@ -47,5 +47,5 @@ function gamePoses(){
 
 
 // Aparece en el menú
-JUEGOS.push({ label:"Estatuas", sub:"Copia la postura a tiempo", color:"#3ddc97", make: gamePoses,
+JUEGOS.push({ label:"Estatuas", icono:"teatro", sub:"¡Copia!", color:"#3ddc97", make: gamePoses,
   puntos:["cabeza","hombros","brazos"], demo:"posturas" });   // lo que se ve en la ventanita de encuadre durante el juego

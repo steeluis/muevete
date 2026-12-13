@@ -121,3 +121,7 @@ Si la postura no es creíble (cabeza por debajo de los hombros, hombros cruzados
 Usa el `now` que recibe el juego. El reloj se congela al pausar o perder la pose. Si la cámara deja de enviar imágenes, la postura también caduca. `poseValida` permite mantener la interacción entre detecciones. `poseNueva` indica una medición distinta, imprescindible para confirmar un acierto. Los eventos de `ACC` ya se borran entre mediciones. Puedes devolver `interrumpir()` junto a `draw(now)` para soltar una postura o exigir volver al centro tras una pausa o pérdida de señal.
 
 En Modo prueba, las flechas izquierda y derecha simulan la inclinación sin desplazar los hombros. Comprueba los gestos con `node pruebas/acciones.test.js` y la pausa, el vídeo congelado y la recuperación con `node pruebas/partida.test.js`.
+
+## Fichas y portada
+
+El menú muestra hasta seis juegos en dos filas. Antes de registrar el séptimo, añade navegación por páginas. Para la ficha usa `icono` (nombre de una ilustración en `core/arte.js`) y un verbo breve en `sub`. Los dibujos de `figura(tipo, x, y, radio, giro)` usan píxeles y radianes. La portada usa SVG propios y [Fredoka](https://github.com/hafontia/Fredoka-One) local con [licencia OFL](../arte/Fredoka-OFL.txt).

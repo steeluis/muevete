@@ -62,7 +62,7 @@ function dibujarEncuadre(now){
   // Consejo en un bocadillo al lado de la ventanita, solo si el problema dura un rato
   if (p && now - _problemaDesde > ENCUADRE.esperaConsejo) {
     const S = Math.min(H, W*.56), fs = .035*S;
-    ctx.font = `800 ${fs}px system-ui, sans-serif`;
+    ctx.font = `800 ${fs}px Fredoka, system-ui, sans-serif`;
     const tw = ctx.measureText(p).width, bw = tw + fs*1.4, bh = fs*2;
     const bx = enJuego ? x + w + m*.6 : x - bw - m*.6, by = y + h - bh;
     ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, bh/2); ctx.fill();

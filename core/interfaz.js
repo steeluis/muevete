@@ -3,7 +3,7 @@
 
 function text(t, x, y, size, color="#f4f6ff", align="center", maxW=.92){
   const S = Math.min(H, W*.56);
-  ctx.font = `800 ${size*S}px system-ui, sans-serif`; ctx.textAlign = align; ctx.textBaseline = "middle";
+  ctx.font = `800 ${size*S}px Fredoka, system-ui, sans-serif`; ctx.textAlign = align; ctx.textBaseline = "middle";
   ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillText(t, x*W+3*DPR, y*H+3*DPR, maxW*W);
   ctx.fillStyle = color; ctx.fillText(t, x*W, y*H, maxW*W);
 }
@@ -16,7 +16,7 @@ function hud(score, timeLeft, extra=""){
 // Instrucción corta arriba en el centro: qué movimiento hay que hacer AHORA («¡Agáchate!»)
 function instruccion(t, color="#ffd23f"){
   const S = Math.min(H, W*.56), fs = .05*S;
-  ctx.font = `900 ${fs}px system-ui, sans-serif`;
+  ctx.font = `900 ${fs}px Fredoka, system-ui, sans-serif`;
   const bw = ctx.measureText(t).width + fs*1.6, bh = fs*1.7, bx = W/2 - bw/2, by = .15*H;
   ctx.fillStyle = "rgba(5,8,20,.75)"; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, bh/2); ctx.fill();
   ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t, W/2, by + bh/2);
@@ -40,11 +40,14 @@ function holdButtons(btns, now, soloCerca = false){
     if (b === act) b.t0 ??= now; else b.t0 = null;
     const over = b === act;
     const k = b.t0 ? clamp((now-b.t0)/HOLD_MS, 0, 1) : 0;
-    roundRect(b.x, b.y, b.w, b.h, .02); ctx.fillStyle = over ? "#2e3a70" : "#1a2142"; ctx.fill();
-    ctx.lineWidth = 4*DPR; ctx.strokeStyle = b.color || "#5ab4ff"; ctx.stroke();
-    // (la carga se ve solo en el anillo de la mano; el botón solo se ilumina)
-    text(b.label, b.x+b.w/2, b.y+b.h*(b.sub ? .38 : .5), b.size || .05, "#f4f6ff", "center", b.w*.9);
-    if (b.sub) text(b.sub, b.x+b.w/2, b.y+b.h*.72, .03, "#c9d1f0", "center", b.w*.9);
+    if (b.icono) ficha(b, over, now);
+    else {
+      roundRect(b.x, b.y, b.w, b.h, .02); ctx.fillStyle = over ? "#2e3a70" : "#1a2142"; ctx.fill();
+      ctx.lineWidth = 4*DPR; ctx.strokeStyle = b.color || "#5ab4ff"; ctx.stroke();
+      // (la carga se ve solo en el anillo de la mano; el botón solo se ilumina)
+      text(b.label, b.x+b.w/2, b.y+b.h*(b.sub ? .38 : .5), b.size || .05, "#f4f6ff", "center", b.w*.9);
+      if (b.sub) text(b.sub, b.x+b.w/2, b.y+b.h*.72, .03, "#c9d1f0", "center", b.w*.9);
+    }
     if (k >= 1 && poseNueva) { b.t0 = null; sonido("boton"); b.onPick(); return true; }
   }
   const cerca = (h) => btns.some(b => h.x > b.x - .12 && h.x < b.x+b.w + .12 && h.y > b.y - .12 && h.y < b.y+b.h + .15);
@@ -78,16 +81,19 @@ const BTN = (x, y, label, onPick, color="#5ab4ff", w=.26, h=.15, extra={}) =>
   ({ x, y, w, h, label, onPick, color, size:.05, ...extra });
 
 function menu(){
-  const games = JUEGOS;
-  const btns = games.map((g,i) => ({ x:.06 + (i%2)*.46, y:.21 + Math.floor(i/2)*.3, w:.42, h:.26, label:g.label, sub:g.sub,
-    color:g.color, size:.07, onPick: () => { scene = play(g.make); } }));
+  const cols = JUEGOS.length > 4 ? 3 : 2;
+  const paso = .94 / cols;
+  const btns = JUEGOS.map((g,i) => ({
+    x:.04 + (i%cols)*paso, y:.21 + Math.floor(i/cols)*.29, w:paso-.02, h:.25,
+    label:g.label, sub:g.sub, icono:g.icono, color:g.color, onPick: () => { scene = play(g.make); }
+  }));
   btns.push(BTN(.2, .8, "Cambiar jugadora", () => { empezarSesion(); }, "#3ddc97", .28, .12));
   btns.push(BTN(.52, .8, "Ajustes", () => { scene = settings(); }, "#8a94c7", .28, .12));
   return { draw(now){
-    drawBg("menu", now); drawSkeleton(null, .45);
+    drawBg("menu", now); drawSkeleton(null, .23);
     text("Muévete", .5, .09, .08, "#ffd23f");
     if (PERFIL) text(`Juega: ${PERFIL.color}`, .04, .06, .04, AV.body, "left", .3);
-    text("Mantén la mano sobre un botón hasta que se llene", .5, .16, .035, "#c9d1f0");
+    text("Deja la mano sobre un juego hasta llenar el círculo", .5, .16, .035, "#c9d1f0");
     holdButtons(btns, now);
   }};
 }

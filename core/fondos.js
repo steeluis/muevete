@@ -2,7 +2,10 @@
 // Archivo normal de JavaScript (no módulo): todo lo de arriba del todo se comparte entre archivos.
 
 // ---------- Fondos ilustrados ----------
+const cielo = new Image();
+cielo.src = "arte/cielo.svg";
 const bgCache = {};
+addEventListener("resize", () => { for (const key of Object.keys(bgCache)) delete bgCache[key]; });
 function bgLayer(kind){
   const key = kind + W + "x" + H;
   if (bgCache[key]) return bgCache[key];
@@ -43,7 +46,8 @@ function bgLayer(kind){
 }
 const twinkle = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random()*.7, p: Math.random()*6 }));
 function drawBg(kind, now){
-  ctx.drawImage(bgLayer(kind), 0, 0);
+  if (kind === "menu" && cielo.naturalWidth) ctx.drawImage(cielo,0,0,W,H);
+  else ctx.drawImage(bgLayer(kind), 0, 0);
   if (kind === "stars" || kind === "menu") {
     ctx.fillStyle = "#fff";
     for (const t of twinkle) { ctx.globalAlpha = .4 + .6*Math.abs(Math.sin(now/700 + t.p)); ctx.fillRect(t.x*W, t.y*H, 2*DPR, 2*DPR); }

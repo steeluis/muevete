@@ -71,5 +71,5 @@ function gameDodge(){
 
 
 // Aparece en el menú
-JUEGOS.push({ label:"Esquiva", sub:"Agáchate y apártate", color:"#ff4d6d", make: gameDodge,
+JUEGOS.push({ label:"Esquiva", icono:"esquiva", sub:"¡Apártate!", color:"#ff4d6d", make: gameDodge,
   puntos:["cabeza","hombros"], demo:"agacharse" });   // lo que se ve en la ventanita de encuadre durante el juego
