@@ -30,6 +30,7 @@ function posicionFruta(f,ms){
 }
 
 function entradaFrutazo(){
+  if (mode==="tacto") return {manos:[null,toque.punto], aspecto:W/H};
   // Mantener los dos índices fijos para no unir muñecas cuando una sale de plano.
   const manos=[LWR,RWR].map(i=>{
     if (!handVis(i) || (mode==="sim" && i===LWR)) return null;
@@ -173,7 +174,7 @@ function dibujarFrutazo(e,ms){
   });
   ctx.restore();
   const combo=ms-e.ultimo<780 && e.racha>1;
-  instruccion(combo ? `¡Combo de ${e.racha}!` : "¡Corta la fruta!",combo ? "#8affed" : "#ffe352");
+  instruccion(combo ? `¡Combo de ${e.racha}!` : "¡Corta la fruta!",combo ? "#8affed" : "#ffe352",combo);
 }
 
 function juegoFrutazo(){

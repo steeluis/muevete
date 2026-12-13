@@ -5,7 +5,7 @@
 const MP_VERSION = "1.3.0";
 const MP_BASE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}`;
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
-let HOLD_MS = 2500;       // tiempo con la mano encima para pulsar un botón (se cambia en Ajustes)
+let HOLD_MS = 1800;       // tiempo con la mano encima para pulsar un botón (se cambia en Ajustes)
 const ROUND_S = 60;
 
 // Índices de MediaPipe Pose
@@ -15,6 +15,7 @@ const LINKS = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[
 const $ = (id) => document.getElementById(id);
 const cv = $("cv"), ctx = cv.getContext("2d"), video = $("video");
 let W=0, H=0, DPR=1;
+const pantallaPequena=()=>W/DPR<=940 || H/DPR<=500;
 function resize(){ DPR = Math.min(devicePixelRatio||1, 1.5); W = cv.width = innerWidth*DPR; H = cv.height = innerHeight*DPR; }
 addEventListener("resize", resize); resize();
 const say = (t) => { $("status").textContent = t; };
@@ -78,10 +79,10 @@ async function loadPose(){
 }
 
 // Esqueleto simulado para probar sin cámara:
-// ratón = cabeza · A = brazo izq. arriba · D = brazo der. arriba · S = brazos en cruz · espacio = alternar rodillas · C = agacharse · J = saltar
+// ratón = mano y desplazamiento lateral · A = brazo izq. arriba · D = brazo der. arriba · S = brazos en cruz · espacio = alternar rodillas · C = agacharse · J = saltar
 let simKnee = 0, simSpaceWas = false;
 function simBody(){
-  const cx = mouse.x, crouch = keys["c"] ? .15 : 0, jump = keys["j"] ? -.08 : 0, hy = clamp(mouse.y,.05,.6) + crouch + jump;
+  const cx = .5 + (mouse.x-.5)*.57, crouch = keys["c"] ? .15 : 0, jump = keys["j"] ? -.08 : 0, hy = .4 + crouch + jump;
   const p = Array.from({length:33}, () => ({ x:cx, y:hy, v:1 }));
   const sh = hy + .12, hip = sh + .25, kn = hip + .17, an = kn + .17;
   const set = (i,x,y) => { p[i] = { x, y, v:1 }; };
@@ -127,8 +128,32 @@ function filtroEuro(){
     return x;
   };
 }
-const filtros = Array.from({ length:33 }, () => ({ x:filtroEuro(), y:filtroEuro() }));
-const suavizar = (pts, t) => pts.map((q, i) => ({ x: filtros[i].x(q.x, t), y: filtros[i].y(q.y, t), v: q.v }));
+const filtros = [];
+// Una muñeca que salta de sitio de golpe necesita una segunda observación.
+// Los puntos ocultos no entran en el filtro ni pueden producir acciones o cortes.
+function filtrarPose(pts,t){
+  const ancho=Math.hypot(pts[LSH].x-pts[RSH].x,pts[LSH].y-pts[RSH].y);
+  return pts.map((q,i)=>{
+    const mano=i===LWR || i===RWR;
+    let f=filtros[i];
+    const dt=f ? t-f.t : Infinity;
+    if (q.v<=(mano ? .65 : .5) || !Number.isFinite(q.x+q.y)) {
+      q.v=0;
+      return {...(f?.p || {x:0,y:0}),v:0};
+    }
+    if (mano && dt<150) {
+      const lejos=p=>Math.hypot(q.x-p.x,q.y-p.y)>ancho*(.62+dt*.009);
+      if (lejos(f.ultima) && (!f.duda || lejos(f.duda))) {
+        f.duda=q; q.v=0;
+        return {...f.p,v:0};
+      }
+    }
+    if (dt>150) f=filtros[i]={x:filtroEuro(),y:filtroEuro()};
+    f.ultima=q; f.t=t; f.duda=null;
+    f.p={x:f.x(q.x,t),y:f.y(q.y,t),v:q.v};
+    return f.p;
+  });
+}
 
 // Si la cámara pierde a la jugadora un instante (parpadeo, mano rápida, poca luz), se mantiene la
 // última postura este tiempo en vez de hacerla desaparecer.
@@ -164,7 +189,7 @@ function readBody(now){
       return { x, y, v: fuera ? 0 : (q.visibility ?? 1) }; });
     if (pts && posturaFiable(pts)) {
       crudo = pts;
-      rawBody = suavizar(crudo, now);   // el suavizado es para que Muvi y el cursor no tiemblen
+      rawBody = filtrarPose(crudo, now);   // el suavizado es para que Muvi y el cursor no tiemblen
       body = rawBody.map(mapPoint);   // mapPoint (calibrar.js) adapta la pantalla a tu alcance
       lastSeen = now;
       poseNueva = poseValida = true;
@@ -180,8 +205,14 @@ const vis = (i) => body && body[i] && body[i].v > .5;
 // Las manos escondidas (detrás de la espalda) salen con visibilidad baja: se exige más
 const handVis = (i) => body && body[i] && body[i].v > .65;
 // Si la mano se sale de la pantalla, el puntero se queda pegado al borde (así siempre sabes dónde está)
-const handsList = () => body ? [LWR, RWR].filter(handVis).map(i => ({ ...body[i], x: clamp(body[i].x, .01, .99), y: clamp(body[i].y, .01, .99) })) : [];
-// "Mano activa" para el menú: la más alta de las dos
+function handsList(){
+  if (mode==="tacto") return toque.punto ? [toque.punto] : [];
+  if (!body) return [];
+  const manos=mode==="sim" ? [RWR] : [LWR,RWR];
+  return manos.filter(handVis).map(i=>({
+    ...body[i], x:clamp(body[i].x,.01,.99), y:clamp(body[i].y,.01,.99)
+  }));
+}
 
 // =================== Dibujo común ===================
 function drawCamera(alpha=.4){

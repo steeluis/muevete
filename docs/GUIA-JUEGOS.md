@@ -3,12 +3,12 @@
 Esta guía es la referencia común para diseñar y programar juegos. Se actualiza cada vez que el motor gana una función nueva, para que ningún juego empiece de cero.
 
 - **Para quién es:** juegos para niñas y niños delante de una TV, con el móvil como cámara a 1–2 m.
-- **Cómo se juega:** con el cuerpo. No hay mandos ni pantalla táctil durante la partida.
+- **Cómo se juega:** con el cuerpo o, en la modalidad sin cámara, con dedo o ratón.
 - **Dónde está el código común:** `core/`. Cada juego es un solo archivo en `juegos/`.
 
 ## 1. Reglas de diseño
 
-1. **Todo se maneja con el cuerpo.** Para elegir, la mano se mantiene sobre un botón hasta que se llena.
+1. **El modo cámara debe poder jugarse de principio a fin con el cuerpo.** Para elegir, la mano se mantiene sobre un botón hasta que se llena.
 2. **Debe funcionar de cintura para arriba.** No hay que depender de ver pies o rodillas. Si se usan, hay que tener una alternativa con los brazos, como hace Cohete.
 3. **Nada de gestos finos.** A 2 m la cámara no distingue dedos ni puños. Se usan manos, brazos, cabeza y tronco.
 4. **Partidas cortas:** 30–60 s (`ROUND_S`), con cuenta atrás al empezar y pantalla de resultado al acabar.
@@ -92,7 +92,7 @@ Los movimientos los detecta `core/acciones.js` y significan lo mismo en todos lo
 1. Copia `juegos/_plantilla.js` con un nombre nuevo, por ejemplo `juegos/globos.js`.
 2. Cambia el nombre de la función y los textos.
 3. Añade en `index.html` la línea `<script src="juegos/globos.js"></script>`, antes de `core/inicio.js`.
-4. Pruébalo en el ordenador con «Modo prueba»: el ratón es la cabeza y la mano derecha, A/D levantan un brazo, S pone los brazos en cruz, C agacha, J salta y pulsar espacio varias veces es correr.
+4. Pruébalo en el ordenador con «Modo prueba»: el ratón apunta con la mano derecha y desplaza el cuerpo lateralmente, A/D levantan un brazo, S pone los brazos en cruz, C agacha, J salta y pulsar espacio varias veces es correr.
 5. Pruébalo en el móvil con la cámara, a 1,5 m, con alguien de otra altura.
 6. Si has creado una acción nueva, apúntala en la tabla de la sección 3.
 
@@ -102,7 +102,7 @@ Al empezar (y con «Cambiar jugadora») primero se mide a quien está delante, y
 
 ## Ventanita de encuadre
 
-En la esquina de abajo a la derecha sale siempre una ventanita con la silueta de la jugadora tal cual la ve la cámara (`core/encuadre.js`). El borde va en verde si está bien colocada y en amarillo si no. Si el problema dura más de 1,5 s, sale un consejo al lado («Da un paso hacia atrás», «Acércate un poco»…). Durante un juego la ventanita es más pequeña, va abajo a la **izquierda** y solo enseña las partes del cuerpo que ese juego usa: ponlas en `puntos` al añadirlo a `JUEGOS` (`cabeza`, `hombros`, `brazos`, `manos`, `piernas`, `tronco`). Si una pantalla no la quiere, añade `sinEncuadre: true` al objeto que devuelve (la calibración lo hace porque ya da sus propios consejos). No pongas botones ni objetos importantes en esas esquinas.
+En la esquina de abajo a la derecha aparece, si las ayudas están activadas, una ventanita con la silueta de la jugadora tal cual la ve la cámara (`core/encuadre.js`). El borde va en verde si está bien colocada y en amarillo si no. Si el problema dura más de 1,5 s, sale un consejo al lado («Da un paso hacia atrás», «Acércate un poco»…). Durante un juego la ventanita es más pequeña, va abajo a la **izquierda** y solo enseña las partes del cuerpo que ese juego usa: ponlas en `puntos` al añadirlo a `JUEGOS` (`cabeza`, `hombros`, `brazos`, `manos`, `piernas`, `tronco`). Si una pantalla no la quiere, añade `sinEncuadre: true` al objeto que devuelve (la calibración lo hace porque ya da sus propios consejos). No pongas botones ni objetos importantes en esas esquinas.
 
 ## Instrucción de arriba
 
@@ -142,3 +142,11 @@ Ejecuta `node pruebas/juegos.test.js` para comprobar los dos juegos con señales
 En [Frutazo](../juegos/frutazo.js) cada muñeca conserva su propio rastro de 160 ms. Un barrido se compara con el desplazamiento de la fruta en el mismo intervalo entre las dos últimas detecciones. Así se puede cortar una fruta entera de un lado al otro incluso con pocas imágenes de cámara. Una muñeca oculta pierde su rastro y una interrupción borra ambos. El modo de prueba solo usa la mano del ratón, porque el movimiento del ratón también arrastra el cuerpo simulado.
 
 La demostración admite un dibujo opcional `dibujar(f, cx)` sobre Muvi, sincronizado con `pose(f)`. Frutazo lo usa para partir la sandía cuando la mano cruza el centro. Prueba los gestos y la puntuación con `node pruebas/frutazo.test.js`.
+
+## Controles táctiles, ayudas y música
+
+- Usa `BTN` y `holdButtons` en los menús. El mismo rectángulo sirve para dibujar, tocar y elegir con la mano. Se amplía al cambiar el tamaño de pantalla si el área visible mide hasta 940 píxeles CSS de ancho o 500 de alto. El toque es inmediato. Con la mano se puede elegir en 1,1, 1,8 o 3 segundos.
+- Añade una indicación a `AYUDA_TACTIL` en [tacto.js](../core/tacto.js) y, si el juego requiere algo más que apuntar, adapta `controlTactil`. En esta modalidad `handsList()` devuelve solo el contacto real. Los juegos que acumulan récords pasan por `resultScreen`, que separa ambas modalidades.
+- Usa `instruccion(texto, color)` para pistas opcionales. Si un mensaje es parte de las reglas, como el cambio de turno en Eco, pasa `true` como tercer argumento. Mantén visibles los objetivos, los controles y los avisos de pérdida de cámara al desactivar las ayudas.
+- En [motor.js](../core/motor.js), las muñecas necesitan una visibilidad superior a 0,65. Un salto brusco requiere confirmación. Una muestra rechazada pierde su validez para los gestos antes del filtro One Euro. [avatar.js](../core/avatar.js) limita las proporciones al dibujar, sin alterar las colisiones. Prueba los casos sintéticos con `node pruebas/seguimiento.test.js`.
+- El acompañamiento a 136 pulsos por minuto y los efectos comparten Web Audio y tienen controles independientes. [sonido.js](../core/sonido.js) atenúa el fondo durante Eco y lo silencia en pausa o al ocultar la página. Los juegos siguen usando `sonido(nombre)` para sus efectos.

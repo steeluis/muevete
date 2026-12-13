@@ -35,7 +35,7 @@ function gameRocket(){
       roundRect(.31,.82,.38*(score%200)/200,.032,.016); ctx.fillStyle="#65efd0"; ctx.fill();
       hud(score, (end-now)/1000, `${steps} zancadas`);
       text(`Planeta ${1+Math.floor(score/200)} · ${200-score%200} m`, .5, .90, .049, "#f7eaff");
-      instruccion(vel < 3 ? "¡Corre o bracea!" : vel < 8 ? "¡Más rápido!" : "¡Genial, sigue así!", vel < 8 ? "#ffd23f" : "#3ddc97");
+      instruccion(vel < 3 ? (mode==="tacto" ? "¡Toca para subir!" : "¡Corre o bracea!") : vel < 8 ? "¡Más rápido!" : "¡Genial, sigue así!", vel < 8 ? "#ffd23f" : "#3ddc97");
       noBodyWarning();
       if (now >= end) scene = resultScreen("Cohete", score, gameRocket);
     }};

@@ -21,6 +21,8 @@ let calPendiente = null;   // medida hecha antes de saber quién juega (se guard
 
 function usarPerfil(p){
   PERFIL = p;
+  ayudas=p.ayudas ?? true;
+  $("help").classList.toggle("hidden",!ayudas);
   Object.assign(AV, colorDe(p));     // Muvi toma el color del perfil
   if (calPendiente) { p.cal = calPendiente; calPendiente = null; guardarPerfiles(); }
   CAL = p.cal || null;
@@ -46,6 +48,8 @@ function guardarRecord(juego, puntos){
 // Empezar (al abrir y con «Cambiar jugadora»): primero se mide a quien está delante, luego dice quién es
 function empezarSesion(){
   PERFIL = null; calPendiente = null;
+  ayudas=true;
+  $("help").classList.remove("hidden");
   scene = calibrar(() => quienJuega());
 }
 
@@ -61,7 +65,7 @@ function quienJuega(){
   return { draw(now){
     drawBg("menu", now); drawSkeleton(null, .4);
     text("¿Quién juega?", .5, .14, .09, "#ffd23f");
-    text(n ? "Mantén la mano sobre tu color" : "Crea tu jugadora: mantén la mano en «+ Nueva»", .5, .24, .038, "#c9d1f0");
+    text(n ? "Toca tu color o mantén la mano encima" : "Toca «+ Nueva» o mantén la mano encima", .5, .24, .038, "#c9d1f0");
     holdButtons(btns, now);
   }};
 }

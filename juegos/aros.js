@@ -35,13 +35,13 @@ function dibujarAros(e, ms, {lado}){
       const a=i*Math.PI/3, d=r+(ms-e.acierto)*.00008*H;
       figura("estrella",x+Math.cos(a)*d,y+Math.sin(a)*d,.036*H,a*.1);
     }
-  } else if (e.listo) {
+  } else if (ayudas && e.listo) {
     text(objetivo<0 ? "←" : "→",x/W,.55,.16,"#fff");
   }
-  if (!e.listo) text("→   ←",.5,.79,.095);
+  if (ayudas && !e.listo) text("→   ←",.5,.79,.095);
   const px=(.5+lado*.27)*W;
   figura("cohete",px,y+Math.sin(ms/200)*H*.012,.095*H,lado*.77);
-  instruccion(!e.listo ? "¡Al centro!" : ganado ? "¡Muy bien!" : "¡Pasa por el aro!",ganado ? "#9affdb" : "#ffe565");
+  instruccion(!e.listo ? (mode==="tacto" ? "¡Suelta!" : "¡Al centro!") : ganado ? "¡Muy bien!" : "¡Pasa por el aro!",ganado ? "#9affdb" : "#ffe565");
 }
 
 function juegoAros(){

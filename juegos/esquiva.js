@@ -36,13 +36,13 @@ function gameDodge(){
           const y = .5 - .5*s*.4;              // barra a la altura de la cabeza
           ctx.fillStyle = "#ff4d6d"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3*DPR;
           ctx.fillRect((.5-s/2)*W, (y-.04*s)*H, s*W, .08*s*H); ctx.strokeRect((.5-s/2)*W, (y-.04*s)*H, s*W, .08*s*H);
-          if (k > .3) text("↓",.5,.57,.13);
+          if (ayudas && k > .3) text("↓",.5,.57,.13);
         } else {
           // Un solo bloque, más estrecho que un carril (ocupa el 70 %)
           const bw = s*BLOQUE_ANCHO, bx = .5 + (w.x - .5)*s;   // en perspectiva: crece desde el centro
           ctx.fillStyle = "#5ab4ff"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3*DPR;
           ctx.beginPath(); ctx.roundRect((bx - bw/2)*W, (.5 - s/2)*H, bw*W, s*H, .02*H); ctx.fill(); ctx.stroke();
-          if (k > .3) {
+          if (ayudas && k > .3) {
             // Muestra un destino libre y el sentido del movimiento desde lejos.
             const d = w.x < .5 ? 1 : -1;
             const tx = .5+d*.27;
@@ -71,7 +71,7 @@ function gameDodge(){
       else if (prox.type === "duck") instruccion("¡Agáchate!", "#ff4d6d");
       else instruccion(prox.x < .5 ? "¡Apártate a la derecha!" : "¡Apártate a la izquierda!", "#5ab4ff");
       if (now - hitFx < 350) { ctx.fillStyle = "rgba(255,77,109,.35)"; ctx.fillRect(0,0,W,H); }
-      if (!refDePie()) text("Quieto un momento: midiendo tu altura...", .5, .9, .04);
+      if (mode!=="tacto" && !refDePie()) text("Quieto un momento: midiendo tu altura...", .5, .9, .04);
       hud(score, (end-now)/1000, "♥".repeat(Math.max(0,lives))); noBodyWarning();
       if (now >= end || lives <= 0) scene = resultScreen("Esquiva", score, gameDodge);
     }};

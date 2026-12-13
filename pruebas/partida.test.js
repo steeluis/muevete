@@ -69,5 +69,20 @@ assert.equal(paginaMenu,1,"mantener la mano no vuelve a la primera página");
 mouse={x:.5,y:.15}; avanzar(33);
 mouse={x:.5,y:.86}; avanzar(33); avanzar(HOLD_MS+1);
 assert.equal(paginaMenu,0);
+// Un toque funciona incluso sin postura y se consume una sola vez.
+mode="cam"; poseValida=poseNueva=false;
+assert.equal(HOLD_MS,1800);
+let toques=0;
+const boton=BTN(.2,.3,"Tocar",()=>toques++,"#fff",.2,.12);
+innerWidth=640; innerHeight=320; devicePixelRatio=3; resize();
+toqueMenu={x:.196,y:.4}; // margen que solo existe en el botón ampliado
+holdButtons([boton],t++);
+holdButtons([boton],t++);
+assert.equal(toques,1);
+assert(boton.h*H/DPR>=44 && boton.w>.2);
+innerWidth=1280; innerHeight=720; resize();
+holdButtons([boton],t++);
+assert.equal(boton.w,.2);
+assert.equal(boton.h,.12);
 `, entorno);
 console.log("partida: todo bien");

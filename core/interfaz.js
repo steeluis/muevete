@@ -9,31 +9,60 @@ function text(t, x, y, size, color="#f4f6ff", align="center", maxW=.92){
 }
 function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x*W, y*H, w*W, h*H, r*H); }
 function hud(score, timeLeft, extra=""){
-  text(`${score}`, .04, .07, .07, "#ffd23f", "left");
-  text(`${Math.max(0,Math.ceil(timeLeft))}`, .96, .07, .07, "#f4f6ff", "right");
+  if (score>(scene.ultimoMarcador||0)) scene.alegreHasta=performance.now()+520;
+  scene.ultimoMarcador=score;
+  const urgente=timeLeft<=5;
+  roundRect(.018,.021,.155,.095,.044); ctx.fillStyle="#141437ee"; ctx.fill();
+  figura("estrella",W*.052,H*.067,H*.033);
+  text(String(score),.118,.066,.059,"#ffe463","center",.09);
+  roundRect(.846,.021,.135,.095,.044); ctx.fillStyle=urgente ? "#92274c" : "#141437ee"; ctx.fill();
+  ctx.save(); ctx.translate(.883*W,.068*H); ctx.scale(H,H);
+  ctx.strokeStyle=urgente ? "#ffde7b" : "#a8ffed"; ctx.lineWidth=.005; ctx.lineCap="round";
+  ctx.beginPath(); ctx.arc(0,0,.026,0,7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,-.016); ctx.lineTo(0,0); ctx.lineTo(.011,.006); ctx.stroke(); ctx.restore();
+  text(String(Math.max(0,Math.ceil(timeLeft))),.94,.066,.059);
   if (extra) text(extra, .29, .07, .045, "#fff", "center", .21);
 }
 // Instrucción corta arriba en el centro: qué movimiento hay que hacer AHORA («¡Agáchate!»)
-function instruccion(t, color="#ffd23f"){
+function instruccion(t, color="#ffd23f", esencial=false){
+  if (!ayudas && !esencial) return;
   const S = Math.min(H, W*.56), fs = .05*S;
   ctx.font = `900 ${fs}px Fredoka, system-ui, sans-serif`;
   const bw = ctx.measureText(t).width + fs*1.6, bh = fs*1.7, bx = W/2 - bw/2, by = .15*H;
   ctx.fillStyle = "rgba(5,8,20,.75)"; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, bh/2); ctx.fill();
   ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(t, W/2, by + bh/2);
 }
-function noBodyWarning(){ if (!body) text("No te veo: colócate delante de la cámara", .5, .5, .05, "#ff4d6d"); }
+function noBodyWarning(){ if (mode!=="tacto" && !body) text("No te veo: colócate delante de la cámara", .5, .5, .05, "#ff4d6d"); }
 
 // Botones que se pulsan dejando la mano encima
-let ultimaPulsacion = null;
+let ultimaPulsacion = null, toqueMenu = null;
+// Usar el espacio visible en píxeles CSS, también tras girar o entrar en pantalla completa.
+function medidasBoton(b){
+  b.base ??= {x:b.x, y:b.y, w:b.w, h:b.h};
+  const {x,y,w,h}=b.base;
+  if (!pantallaPequena()) return Object.assign(b,b.base);
+  const dh=h<=.12 ? clamp(44*DPR/H-h,.025,.04) : .018;
+  return Object.assign(b,{x:x-.008,y:y-dh/2,w:w+.016,h:h+dh});
+}
+function dentro(p,b){
+  return p.x>=b.x && p.x<=b.x+b.w && p.y>=b.y && p.y<=b.y+b.h;
+}
 function holdButtons(btns, now, soloCerca = false){
   // soloCerca: en los juegos, la mano solo se dibuja al acercarla al botón (si no, flota suelta sobre el juego)
   // Solo se carga UN botón a la vez. Si ya hay uno cargándose, manda ese mientras alguna mano siga encima.
   // Si no hay ninguno, empieza el de la mano más alta (la que se ha levantado para elegir).
-  const hs = poseValida ? handsList() : [];
+  btns.forEach(medidasBoton);
+  const directo=toqueMenu && btns.find(b=>dentro(toqueMenu,b));
+  if (directo) {
+    toqueMenu=null;
+    btns.forEach(b=>b.t0=null);
+    sonido("boton"); directo.onPick(); return true;
+  }
+  const hs = mode!=="tacto" && poseValida && W>=H ? handsList() : [];
   // No encadenar dos pantallas por dejar la mano en el mismo sitio.
   const quieta = h => ultimaPulsacion && Math.hypot((h.x-ultimaPulsacion.x)*W/H,h.y-ultimaPulsacion.y)<.085;
   if (poseNueva && !hs.some(quieta)) ultimaPulsacion = null;
-  const inside = (h, b) => !quieta(h) && h.x > b.x && h.x < b.x+b.w && h.y > b.y && h.y < b.y+b.h;
+  const inside = (h, b) => !quieta(h) && dentro(h,b);
   let act = btns.find(b => b.t0 && hs.some(h => inside(h, b)));
   if (!act) {
     const mano = [...hs].sort((a, c) => a.y - c.y).find(h => btns.some(b => inside(h, b)));
@@ -46,13 +75,17 @@ function holdButtons(btns, now, soloCerca = false){
     const k = b.t0 ? clamp((now-b.t0)/HOLD_MS, 0, 1) : 0;
     if (b.icono) ficha(b, over, now);
     else {
-      roundRect(b.x, b.y, b.w, b.h, .02); ctx.fillStyle = over ? "#2e3a70" : "#1a2142"; ctx.fill();
-      ctx.lineWidth = 4*DPR; ctx.strokeStyle = b.color || "#5ab4ff"; ctx.stroke();
+      roundRect(b.x, b.y+.009, b.w, b.h, .035); ctx.fillStyle="#120e38"; ctx.fill();
+      roundRect(b.x,b.y,b.w,b.h,.035); ctx.fillStyle=over ? "#4d4297" : "#211c56"; ctx.fill();
+      ctx.lineWidth = .005*H; ctx.strokeStyle = b.color || "#5ab4ff"; ctx.stroke();
       // (la carga se ve solo en el anillo de la mano; el botón solo se ilumina)
-      text(b.label, b.x+b.w/2, b.y+b.h*(b.sub ? .38 : .5), b.size || .05, "#f4f6ff", "center", b.w*.9);
+      text(b.label, b.x+b.w/2, b.y+b.h*(b.sub ? .38 : .5), (b.size || .05)*(pantallaPequena()?1.17:1), "#f4f6ff", "center", b.w*.9);
       if (b.sub) text(b.sub, b.x+b.w/2, b.y+b.h*.72, .03, "#c9d1f0", "center", b.w*.9);
     }
-    if (k >= 1 && poseNueva) { ultimaPulsacion = cursor; b.t0 = null; sonido("boton"); b.onPick(); return true; }
+    if (k >= 1 && poseNueva) {
+      ultimaPulsacion = cursor;
+      b.t0 = null; sonido("boton"); b.onPick(); return true;
+    }
   }
   const cerca = (h) => btns.some(b => h.x > b.x - .12 && h.x < b.x+b.w + .12 && h.y > b.y - .12 && h.y < b.y+b.h + .15);
   for (const p of hs) {
@@ -75,10 +108,12 @@ let scene = null;
 const JUEGOS = [];
 
 // ---------- Ajustes (se guardan en el móvil) ----------
-const HOLD_OPTIONS = [["Corto", 1500], ["Normal", 2500], ["Largo", 3500]];
+const HOLD_OPTIONS = [1100, 1800, 3000];
 let holdIdx = 1;
 try { holdIdx = clamp(+(localStorage.getItem("holdIdx") ?? 1), 0, 2); } catch {}
-HOLD_MS = HOLD_OPTIONS[holdIdx][1];
+HOLD_MS = HOLD_OPTIONS[holdIdx];
+let ayudas=true;
+try { ayudas=localStorage.getItem("ayudasTacto")!=="0"; } catch {}
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 
 // Botón estándar: misma forma y tamaño en todas las pantallas
@@ -94,14 +129,15 @@ function menu(){
     y:.21 + Math.floor(i/2)*.29, w:.42, h:.25,
     label:g.label, sub:g.sub, icono:g.icono, color:g.color, onPick: () => { scene = play(g.make); }
   }));
-  btns.push(BTN(.065, .8, "Cambiar jugadora", () => { paginaMenu=0; empezarSesion(); }, "#3ddc97", .26, .12));
+  if (mode==="tacto") btns.push(BTN(.065,.8,"Inicio",()=>location.reload(),"#3ddc97",.26,.12));
+  else btns.push(BTN(.065, .8, "Cambiar jugadora", () => { paginaMenu=0; empezarSesion(); }, "#3ddc97", .26, .12));
   if (paginas > 1) {
     const siguiente = (paginaMenu+1)%paginas;
     btns.push(BTN(.35,.8,siguiente ? "Más juegos →" : "← Volver", () => {
       paginaMenu=siguiente; scene=menu();
     }, "#ffe466", .3, .12));
   }
-  btns.push(BTN(.675, .8, "Ajustes", () => { scene = settings(); }, "#8a94c7", .19, .12));
+  btns.push(BTN(.675, .8, "Ajustes", () => { scene = settings(); }, "#a899ff", .19, .12));
   return { draw(now){
     drawBg("menu", now); drawSkeleton(null, .23);
     text("Muévete", .5, .09, .08, "#ffd23f");
@@ -110,53 +146,90 @@ function menu(){
       text(`${paginaMenu+1} / ${paginas}`,.91,.09,.045);
     }
     if (PERFIL) text(`Juega: ${PERFIL.color}`, .04, .06, .04, AV.body, "left", .3);
-    text("Deja la mano sobre un juego hasta llenar el círculo", .5, .16, .035, "#c9d1f0");
+    if (ayudas) text(mode==="tacto" ? "Toca un juego para empezar" : "Toca un juego o deja la mano encima", .5, .16, .038, "#c9d1f0");
     holdButtons(btns, now);
   }};
 }
 
-function settings(){
-  const camLabel = () => showCam ? "Imagen real: sí" : "Imagen real: no";
-  const holdLabel = () => `Elegir: ${HOLD_OPTIONS[holdIdx][0]}`;
-  const bCam = BTN(.2, .25, camLabel(), () => { showCam = !showCam; bCam.label = camLabel(); save("showCam", showCam ? "1" : "0"); }, "#3ddc97", .28, .14);
-  const sonLabel = () => sonidoOn ? "Sonido: sí" : "Sonido: no";
-  const bSon = BTN(.52, .25, sonLabel(), () => { sonidoOn = !sonidoOn; bSon.label = sonLabel(); save("sonidoOn", sonidoOn ? "1" : "0"); }, "#ff9f43", .28, .14);
-  const bHold = BTN(.2, .42, holdLabel(), () => { holdIdx = (holdIdx + 1) % 3; HOLD_MS = HOLD_OPTIONS[holdIdx][1];
-    bHold.label = holdLabel(); save("holdIdx", holdIdx); }, "#ffd23f", .6, .15);
-  const suaveLabel = () => `Suavizado: ${SUAVIZADO[suaveIdx].name}`;
-  const bSuave = BTN(.52, .42, suaveLabel(), () => { suaveIdx = (suaveIdx + 1) % 3; bSuave.label = suaveLabel(); save("suaveIdx", suaveIdx); }, "#4dabff", .28, .14);
-  bHold.x = .2; bHold.w = .28; bHold.h = .14;
-  const btns = [bCam, bSon, bHold, bSuave,
-    BTN(.2, .6, "Volver a medir", () => { scene = calibrar(() => settings()); }, "#b68cff", .28, .14),
-    BTN(.52, .6, "Borrar jugadora", () => { scene = borrarPerfil(); }, "#ff4d6d", .28, .14),
-    BTN(.2, .8, "Volver", () => { scene = menu(); }, "#5ab4ff", .28, .13),
-    BTN(.52, .8, "Diagnóstico", () => { scene = diagnostico(); }, "#8a94c7", .28, .13)];
-  if (!PERFIL) btns.splice(4, 2);
+function settings(camara=false){
+  const btns=[];
+  function opcion(x,y,label,cambiar,color){
+    const boton=BTN(x,y,label(),()=>{
+      cambiar(); boton.label=label();
+    },color,.33,.15);
+    btns.push(boton);
+  }
+  if (!camara) {
+    opcion(.15,.23,()=>ayudas ? "Ayudas activadas" : "Sin ayudas",()=>{
+      ayudas=!ayudas;
+      if (PERFIL) { PERFIL.ayudas=ayudas; guardarPerfiles(); }
+      else save("ayudasTacto", Number(ayudas));
+      $("help").classList.toggle("hidden",!ayudas || mode==="tacto");
+    },"#51ffca");
+    opcion(.52,.23,()=>["Sin música","Música suave","Música normal"][musicaIdx],()=>{
+      musicaIdx=(musicaIdx+1)%3; save("musicaIdx",musicaIdx);
+    },"#ffe463");
+    opcion(.15,.43,()=>sonidoOn ? "Con efectos" : "Sin efectos",()=>{
+      sonidoOn=!sonidoOn; save("sonidoOn",Number(sonidoOn));
+    },"#ffa453");
+    if (mode!=="tacto"){
+      opcion(.52,.43,()=>"Elegir en "+String(HOLD_MS/1000).replace(".",",")+" s",()=>{
+        holdIdx=(holdIdx+1)%HOLD_OPTIONS.length;
+        HOLD_MS=HOLD_OPTIONS[holdIdx]; save("holdIdx",holdIdx);
+      },"#8acfff");
+      btns.push(BTN(.52,.63,"Cámara y perfil",()=>{scene=settings(true);},"#bda4ff",.33));
+    }
+  } else {
+    opcion(.15,.23,()=>showCam ? "Vídeo visible" : "Vídeo oculto",()=>{
+      showCam=!showCam; save("showCam",Number(showCam));
+    },"#51ffca");
+    opcion(.52,.23,()=>"Suavizado "+SUAVIZADO[suaveIdx].name.toLowerCase(),()=>{
+      suaveIdx=(suaveIdx+1)%SUAVIZADO.length; save("suaveIdx",suaveIdx);
+    },"#ffe463");
+    if (PERFIL) btns.push(
+      BTN(.15,.43,"Volver a medir",()=>{scene=calibrar(()=>settings(true));},"#bda4ff",.33),
+      BTN(.52,.43,"Borrar jugadora",()=>{scene=borrarPerfil();},"#ff698b",.33));
+    btns.push(BTN(.52,.63,"Diagnóstico",()=>{scene=diagnostico();},"#8acfff",.33));
+  }
+  btns.push(BTN(mode==="tacto" ? .52 : .15,mode==="tacto" ? .43 : .63,"Volver",()=>{
+    scene=camara ? settings() : menu();
+  },"#a899ff",.33));
   return { draw(now){
-    drawBg("menu", now); drawSkeleton(null, .45);
-    text("Ajustes", .5, .12, .08, "#ffd23f");
-    text("Cada vez que eliges una opción, cambia", .5, .2, .035, "#c9d1f0");
-    holdButtons(btns, now);
+    drawBg("menu", now); drawSkeleton(null,.23);
+    text(camara ? "Cámara y perfil" : "Ajustes",.5,.118,.083,"#ffd23f");
+    if (!camara) text(PERFIL ? "Las ayudas se guardan para cada color" : "Toca una opción para cambiarla",.5,mode==="tacto" ? .69 : .865,.04);
+    holdButtons(btns,now);
   }};
 }
 
 function resultScreen(title, score, again){
   const AUTO_S = 20, t0 = performance.now();
+  const registro = mode==="tacto" ? "tacto_"+title : title;
   const btns = [
     BTN(.2, .6, "Otra vez", () => { scene = play(again); }, "#3ddc97"),
     BTN(.54, .6, "Menú", () => { scene = menu(); }),
   ];
   let best = 0;
-  try { best = leerRecord(title); } catch {}
-  guardarRecord(title, Math.max(score, best));           // récord de la jugadora actual (perfiles.js)
-  if (score > best) sonido("record");
+  try { best = leerRecord(registro); } catch {}
+  guardarRecord(registro, Math.max(score, best));           // récord de la jugadora actual (perfiles.js)
+  const record=score>best;
+  sonido(record ? "record" : "final");
+  const juego=JUEGOS.find(j=>j.make===again);
+  const color=juego?.color || "#ffe362";
+  const unidad=title==="Cohete" ? "m" : score===1 ? "punto" : "puntos";
   return { draw(now){
-    drawBg("menu", now); drawSkeleton(null, .45);
-    text(title, .5, .16, .06, "#c9d1f0");
-    text(`${score} puntos`, .5, .3, .11, "#ffd23f");
-    text(score > best ? "¡Nuevo récord!" : `Récord: ${best}`, .5, .43, .045);
-    const left = AUTO_S - (now - t0)/1000;
-    text(`Vuelta al menú en ${Math.max(0, Math.ceil(left))} s`, .5, .86, .03, "#c9d1f0");
+    const t=Math.max(0,now-t0);
+    drawBg("menu", now);
+    celebracion(t,color,record);
+    drawSkeleton(null,.2);
+    roundRect(.245,.085,.51,.45,.065);
+    ctx.fillStyle="#191747f5"; ctx.fill(); ctx.lineWidth=.006*H; ctx.strokeStyle=color; ctx.stroke();
+    if (juego?.icono) figura(juego.icono,.5*W,.11*H,.082*H,-.2);
+    text(title,.5,.228,.051,color);
+    text(`${score} ${unidad}`,.5,.335,.106,"#ffdf55","center",.45);
+    text(record ? "¡Nuevo récord!" : score ? `Tu récord es ${best}` : "¡Vamos a por otra!",.5,.455,.049,"#a4ffea");
+    const left=AUTO_S-t/1000;
+    text(`Vuelta al menú en ${Math.max(0,Math.ceil(left))} s`,.5,.86,.036);
     if (holdButtons(btns, now)) return;
     if (left <= 0) scene = menu();
   }};
@@ -186,6 +259,10 @@ function play(make){
   ];
   const self = {
     pause,
+    get pausada(){return paused;},
+    esEco:JUEGOS.some(j=>j.make===make && j.label==="Eco"),
+    tocaPausa:p=>dentro(p,medidasBoton(pauseBtn)),
+    get control(){ return paused ? null : inner.control; },
     encuadrePuntos: JUEGOS.find(j => j.make === make)?.puntos || null,   // encuadre.js: ventanita pequeña
     draw(now){
       reloj ??= now;
@@ -212,7 +289,7 @@ function play(make){
       ctx.fillStyle = "rgba(5,8,20,.75)"; ctx.fillRect(0, 0, W, H);
       drawSkeleton(null, .5);
       text("Pausa", .5, .22, .1, "#ffd23f");
-      text("Elige con la mano", .5, .34, .04, "#c9d1f0");
+      if (ayudas) text(mode==="tacto" ? "Toca una opción" : "Toca o elige con la mano", .5, .34, .04, "#c9d1f0");
       holdButtons(menuBtns, now);
     }
   };
@@ -222,20 +299,25 @@ function play(make){
 // Cuenta atrás común antes de cada juego
 function withCountdown(name, howTo, run, bgKind="menu"){
   let t0 = null, started = null, ultimoTic = 0;
-  return { interrumpir(){ started?.interrumpir?.(); }, draw(now){
+  const control=mode==="tacto" ? controlTactil(name) : null;
+  if (control) howTo=AYUDA_TACTIL[name] || howTo;
+  return { get control(){ return started ? control : null; }, interrumpir(){ started?.interrumpir?.(); }, draw(now){
     t0 ??= now;
     const k = (now - t0)/1000;
     if (k < 4) {
       if (Math.ceil(4-k) !== ultimoTic) { ultimoTic = Math.ceil(4-k); sonido("tic"); }
       // Cuenta atrás: a la izquierda el nombre y el número; a la derecha la «sombra» enseña el movimiento (demo.js)
-      const demo = JUEGOS.find(j => j.label === name)?.demo;
+      const demo = ayudas && JUEGOS.find(j => j.label === name)?.demo;
       const tx = demo ? .36 : .5, mw = demo ? .6 : .92;
       drawBg(bgKind, now); drawSkeleton(null, demo ? .5 : 1);
       if (demo) dibujarDemo(demo, now - t0);
-      text(name, tx, .3, .09, "#ffd23f", "center", mw); text(howTo, tx, .42, .038, "#f4f6ff", "center", mw);
+      roundRect(tx-mw/2,.205,mw,.29,.05); ctx.fillStyle="#141438df"; ctx.fill();
+      text(name,tx,ayudas ? .298 : .35,.092,"#ffdf56","center",mw*.93);
+      if (ayudas) text(howTo,tx,.415,.041,"#f4f6ff","center",mw*.9);
       text(String(Math.ceil(4-k)), tx, .62, .16); return; }
     if (!started) { reiniciarAcciones(); sonido("go"); started = run(now); }
     started.draw(now);
+    if (scene.control===control) control?.dibujar();
   }};
 }
 

@@ -28,22 +28,28 @@ function gamePoses(){
       const prog = 1 - (end-now)/(ROUND_S*1000), limit = 3200 - prog*1200;
       drawBg("poses", now);
       const need = [NOSE, LSH, RSH, LWR, RWR];
-      const ok = body && need.every(vis) && handVis(LWR) && handVis(RWR) && !result && cur.test(body);
+      const ok = (mode!=="tacto" || scene.control?.poseElegida) && body && need.every(vis) && handVis(LWR) && handVis(RWR) && !result && cur.test(body);
+      const tactil=mode==="tacto";
+      ctx.save();
+      if (tactil) {
+        ctx.translate(W*.5,H*.51); ctx.scale(.56,.56); ctx.translate(-W*.5,-H*.56);
+      }
       drawSkeleton(ok ? "#3ddc97" : null);
+      ctx.restore();
       if (!result) {
         if (ok) { holdT ??= now; if (poseNueva && now - holdT > 500) { result = "ok"; resT = now; sonido("bien"); score += 1 + Math.round((limit - (now-curT))/1000); } }
         else holdT = null;
         if (!result && now - curT > limit) { result = "fail"; resT = now; sonido("mal"); }
         // La pareja de Muvi se coloca al lado contrario para no tapar el cuerpo.
-        dibujarEjemplo(cx,cur.ejemplo,1,.68);
+        dibujarEjemplo(cx,cur.ejemplo,1,mode==="tacto" ? .47 : .68);
         if (holdT !== null) {
           ctx.strokeStyle="#6effc7"; ctx.lineWidth=.014*H;
-          ctx.beginPath(); ctx.arc(cx*W,.58*H,.30*H,-Math.PI/2,-Math.PI/2+Math.min(1,(now-holdT)/500)*Math.PI*2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx*W,.56*H,(tactil ? .18 : .30)*H,-Math.PI/2,-Math.PI/2+Math.min(1,(now-holdT)/500)*Math.PI*2); ctx.stroke();
         }
         instruccion(cur.name, "#3ddc97");
         const k = clamp((now-curT)/limit, 0, 1);
-        ctx.fillStyle = "#2e3760"; ctx.fillRect(.25*W, .28*H, .5*W, .02*H);
-        ctx.fillStyle = k > .7 ? "#ff4d6d" : "#3ddc97"; ctx.fillRect(.25*W, .28*H, .5*W*(1-k), .02*H);
+        ctx.fillStyle = "#2e3760"; ctx.fillRect(.034*W, .31*H, .013*W, .42*H);
+        ctx.fillStyle = k > .7 ? "#ff4d6d" : "#3ddc97"; ctx.fillRect(.034*W, (.31+.42*k)*H, .013*W, .42*H*(1-k));
       } else {
         text(result === "ok" ? "¡Bien!" : "¡Tiempo!", .5, .25, .1, result === "ok" ? "#3ddc97" : "#ff4d6d");
         if (now - resT > 700) next(now);

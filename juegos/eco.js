@@ -76,7 +76,7 @@ function dibujarEco(e,ms,{manos,tecla}){
     const x=.5+(i-(e.longitud-1)/2)*.07;
     text(i<e.paso ? "★" : "○",x,.86,.065,i<e.paso?"#ffdb59":"#fff");
   }
-  instruccion(turno && !e.libres && tecla!==-1 ? "¡Suelta!" : e.aviso || "¡Mira!", turno ? "#6effd6" : "#ffda50");
+  instruccion(turno && !e.libres && tecla!==-1 ? "¡Suelta!" : e.aviso || "¡Mira!", turno ? "#6effd6" : "#ffda50",true);
 }
 function juegoEco(){
   return ronda({nombre:"Eco", ayuda:"Mira las luces. Tócalas en el mismo orden.", fondo:"stars", segundos:45,

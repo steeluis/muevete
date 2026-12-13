@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" href="icon-192.png">
 <link rel="preload" href="arte/fredoka.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="portada.css">
+<link rel="stylesheet" href="portada.css?v=ritmo1">
 </head>
 <body>
 <video id="video" playsinline muted></video>
@@ -21,39 +21,42 @@
       <h1>Muévete</h1>
       <p class="lema">¡Tu cuerpo es el mando!</p>
       <button id="btnCam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>Jugar con cámara</button>
-      <button id="btnSim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7" stroke="currentColor" stroke-width="2" fill="none"/><rect x="11" y="5" width="2" height="6" rx="1"/></svg>Modo prueba</button>
+      <button id="btnTouch"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7" stroke="currentColor" stroke-width="2" fill="none"/><rect x="11" y="5" width="2" height="6" rx="1"/></svg>Jugar sin cámara</button>
       <details>
-        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="15" height="14" rx="4"/><path d="M17 10L23 6V18L17 14Z"/></svg>Elegir cámara</summary>
+        <summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="15" height="14" rx="4"/><path d="M17 10L23 6V18L17 14Z"/></svg>Más opciones</summary>
+        <button id="btnSim">Modo prueba con teclado</button>
         <select id="cam" aria-label="Cámara"><option value="">Cámara predeterminada</option></select>
         <button id="btnCams">Buscar cámaras</button>
       </details>
       <p class="consejo">Pon el móvil en horizontal, a 1,5 o 2 metros.<br>El vídeo se queda en tu dispositivo.</p>
       <div id="status" role="status"></div>
+      <a class="codigo" href="https://github.com/steeluis/muevete/tree/mejora/aventuras-de-muvi" target="_blank" rel="noopener">Código fuente</a>
     </div>
     <img class="mascota" src="arte/muvi.svg" alt="Muvi, un robot que saluda entre estrellas">
   </main>
 </div>
 
 <!-- Parte común en core/, un archivo por juego en juegos/. Para añadir un juego: crear juegos/nuevo.js y añadir su línea aquí. -->
-<script src="core/motor.js"></script>
-<script src="core/avatar.js"></script>
-<script src="core/fondos.js"></script>
-<script src="core/sonido.js"></script>
-<script src="core/arte.js"></script>
-<script src="core/interfaz.js"></script>
-<script src="core/calibrar.js"></script>
-<script src="core/perfiles.js"></script>
-<script src="core/acciones.js"></script>
-<script src="core/encuadre.js"></script>
-<script src="core/demo.js"></script>
-<script src="core/diagnostico.js"></script>
-<script src="juegos/frutazo.js"></script>
-<script src="juegos/estrellas.js"></script>
-<script src="juegos/esquiva.js"></script>
-<script src="juegos/estatuas.js"></script>
-<script src="juegos/cohete.js"></script>
-<script src="juegos/aros.js"></script>
-<script src="juegos/eco.js"></script>
-<script src="core/inicio.js"></script>
+<script src="core/motor.js?v=ritmo1"></script>
+<script src="core/avatar.js?v=ritmo1"></script>
+<script src="core/fondos.js?v=ritmo1"></script>
+<script src="core/sonido.js?v=ritmo1"></script>
+<script src="core/arte.js?v=ritmo1"></script>
+<script src="core/interfaz.js?v=ritmo1"></script>
+<script src="core/calibrar.js?v=ritmo1"></script>
+<script src="core/perfiles.js?v=ritmo1"></script>
+<script src="core/acciones.js?v=ritmo1"></script>
+<script src="core/encuadre.js?v=ritmo1"></script>
+<script src="core/demo.js?v=ritmo1"></script>
+<script src="core/diagnostico.js?v=ritmo1"></script>
+<script src="juegos/frutazo.js?v=ritmo1"></script>
+<script src="juegos/estrellas.js?v=ritmo1"></script>
+<script src="juegos/esquiva.js?v=ritmo1"></script>
+<script src="juegos/estatuas.js?v=ritmo1"></script>
+<script src="juegos/cohete.js?v=ritmo1"></script>
+<script src="juegos/aros.js?v=ritmo1"></script>
+<script src="juegos/eco.js?v=ritmo1"></script>
+<script src="core/tacto.js?v=ritmo1"></script>
+<script src="core/inicio.js?v=ritmo1"></script>
 </body>
 </html>

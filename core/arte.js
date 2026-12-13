@@ -77,7 +77,31 @@ function ficha(b, activa, now){
   ctx.globalAlpha=1;
   const giro = icono === "cohete" ? .55 : -.16;
   figura(icono,cx,cy,r*(activa?1.12:1),giro + (activa ? Math.sin(now/125)*.12 : 0));
-  text(b.label,x+w*.69,y+h*.37,.058,"white","center",w*.52);
-  text(b.sub,x+w*.69,y+h*.68,.036,color,"center",w*.51);
+  text(b.label,x+w*.69,y+h*.37,pantallaPequena() ? .069 : .058,"white","center",w*.52);
+  text(b.sub,x+w*.69,y+h*.68,pantallaPequena() ? .045 : .036,color,"center",w*.51);
+  ctx.restore();
+}
+
+// El confeti solo dura al principio del resultado. Las estrellas enmarcan la puntuación.
+function celebracion(ms,color,record){
+  const quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (const lado of [-1,1]){
+    for (let i=0;i<3;i++){
+      const grande=i===1;
+      const flotar=quieto ? 0 : .014*Math.sin(ms/440+i*2+lado);
+      figura("estrella",(.5+lado*(grande ? .35 : .305))*W,(.17+.157*i+flotar)*H,
+        (grande ? .099 : .048)*H,lado*(.24+flotar*5));
+    }
+  }
+  if (quieto || ms>3500) return;
+  const colores=[color,"#ffed68","#ff89ad","#69f8dc","#f6f7ff"];
+  ctx.save();
+  for(let i=0;i<(record ? 88 : 42);i++){
+    const t=(ms-i*11)/2350;
+    if (t<0 || t>1) continue;
+    const x=(i*.61803)%1+.05*Math.sin(t*7+i);
+    ctx.save(); ctx.translate(x*W,(t*1.26-.1)*H); ctx.rotate(t*10+i);
+    ctx.fillStyle=colores[i%5]; ctx.fillRect(-.006*H,-.013*H,.012*H,.026*H); ctx.restore();
+  }
   ctx.restore();
 }
