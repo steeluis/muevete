@@ -7,14 +7,19 @@ cielo.src = "arte/cielo.svg";
 const bgCache = {};
 addEventListener("resize", () => { for (const key of Object.keys(bgCache)) delete bgCache[key]; });
 function bgLayer(kind){
-  const key = kind + W + "x" + H;
+  const paisaje = kind === "menu" && cielo.naturalWidth;
+  const key = (paisaje ? "cielo" : kind) + W + "x" + H;
   if (bgCache[key]) return bgCache[key];
   const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
   const grad = (stops) => { const l = g.createLinearGradient(0, 0, 0, H); stops.forEach(([o, col]) => l.addColorStop(o, col)); return l; };
   const hills = (y, amp, col, seed) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, H);
     for (let x = 0; x <= W; x += W/40) g.lineTo(x, y*H + Math.sin(x/W*6 + seed)*amp*H + Math.sin(x/W*15 + seed*2)*amp*.4*H);
     g.lineTo(W, H); g.fill(); };
-  if (kind === "stars" || kind === "menu") {
+  if (paisaje) {
+    g.drawImage(cielo,0,0,W,H);
+    // El planeta queda detrás de algunas instrucciones y del reloj.
+    g.fillStyle="rgba(20,12,76,.28)"; g.fillRect(0,0,W,H);
+  } else if (kind === "stars" || kind === "menu") {
     g.fillStyle = grad([[0, "#0b1a4a"], [.6, "#3b2a6e"], [1, "#6b3a73"]]); g.fillRect(0, 0, W, H);
     g.fillStyle = "#fff6d6"; g.beginPath(); g.arc(W*.82, H*.2, H*.07, 0, 7); g.fill();
     hills(.78, .04, "#2a1f55", 1); hills(.86, .03, "#1a1440", 3);
@@ -46,8 +51,7 @@ function bgLayer(kind){
 }
 const twinkle = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random()*.7, p: Math.random()*6 }));
 function drawBg(kind, now){
-  if (kind === "menu" && cielo.naturalWidth) ctx.drawImage(cielo,0,0,W,H);
-  else ctx.drawImage(bgLayer(kind), 0, 0);
+  ctx.drawImage(bgLayer(kind), 0, 0);
   if (kind === "stars" || kind === "menu") {
     ctx.fillStyle = "#fff";
     for (const t of twinkle) { ctx.globalAlpha = .4 + .6*Math.abs(Math.sin(now/700 + t.p)); ctx.fillRect(t.x*W, t.y*H, 2*DPR, 2*DPR); }

@@ -222,3 +222,30 @@ function withCountdown(name, howTo, run, bgKind="menu"){
   }};
 }
 
+
+// Adaptador para juegos con reglas independientes del dibujo. El reloj ya excluye las pausas.
+function ronda({nombre, ayuda, fondo, segundos, crear, entrada, actualizar, dibujar, repetir}){
+  return withCountdown(nombre, ayuda, (inicio) => {
+    const estado = crear();
+    let terminado = false;
+    return {
+      interrumpir(){ actualizar(estado, {valida:false}); },
+      draw(now){
+        if (terminado) return;
+        const ms = now - inicio, restante = segundos - ms/1000;
+        if (restante <= 0) {
+          terminado = true;
+          scene = resultScreen(nombre,estado.puntos,repetir);
+          return;
+        }
+        const datos = entrada();
+        const sonidoActual = actualizar(estado, {ms, nueva:poseNueva, valida:poseValida, ...datos});
+        if (sonidoActual) sonido(sonidoActual);
+        drawBg(fondo,now);
+        dibujar(estado,ms,datos);
+        hud(estado.puntos,restante);
+        noBodyWarning();
+      }
+    };
+  }, fondo);
+}

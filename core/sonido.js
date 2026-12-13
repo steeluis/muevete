@@ -9,6 +9,9 @@ document.addEventListener("pointerdown", () => { audioCtx ??= new AudioContext()
 
 // Notas: [frecuencia Hz, empieza en s, dura s]
 const SONIDOS = {
+  nota0:  { tipo:"sine", notas:[[523,0,.4]] },
+  nota1:  { tipo:"sine", notas:[[659,0,.4]] },
+  nota2:  { tipo:"sine", notas:[[784,0,.4]] },
   bien:   { tipo:"sine",     notas:[[880, 0, .08], [1320, .07, .12]] },
   mal:    { tipo:"square",   notas:[[220, 0, .12], [150, .1, .2]], vol:.12 },
   tic:    { tipo:"sine",     notas:[[660, 0, .1]] },

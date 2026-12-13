@@ -5,6 +5,7 @@
 // Cada demo: lista de pasos { palabra, pose(f) } que se van turnando. f va de 0 a 1 dentro del paso.
 // pose devuelve cambios sobre la postura de pie (en fracciones de pantalla).
 const DEMOS = {
+  inclinar: [-1,1].map(lado => ({ palabra:"¡Inclínate!", pose:f=>({ inclinar:lado*.085*ida(f) }) })),
   manos: [
     { palabra:"¡Toca!", pose:(f) => ({ rwr:[.1, -.32*ida(f)], rel:[.07, -.14*ida(f)] }) },
     { palabra:"¡Toca!", pose:(f) => ({ lwr:[-.1, -.32*ida(f)], lel:[-.07, -.14*ida(f)] }) },
@@ -33,8 +34,10 @@ function poseSombra(cx, d){
   const ESC = .85 * Math.min(1, 1.8*H/W);   // en pantallas anchas se estrecha para que no salga gorda
   const put = (i, x, y) => P[i] = { x: c + (x - c)*ESC, y, v:1 };
   const add = (k, i, x, y) => { const o = d[k] || [0, 0]; put(i, x + o[0], y + o[1]); };
-  put(NOSE, c, .33 + b);
-  put(LSH, c - .06, .45 + b); put(RSH, c + .06, .45 + b);
+  const lado = d.inclinar || 0;
+  put(NOSE, c + lado*1.35, .36 + b + Math.abs(lado)*.35);
+  put(LSH, c - .06 + lado*.55, .45 + b - lado*.33);
+  put(RSH, c + .06 + lado*.55, .45 + b + lado*.33);
   add("lel", LEL, c - .085, .57 + b); add("rel", REL, c + .085, .57 + b);
   add("lwr", LWR, c - .09, .68 + b);  add("rwr", RWR, c + .09, .68 + b);
   put(LHIP, c - .045, .68 + b*.8); put(RHIP, c + .045, .68 + b*.8);

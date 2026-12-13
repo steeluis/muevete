@@ -125,3 +125,14 @@ En Modo prueba, las flechas izquierda y derecha simulan la inclinación sin desp
 ## Fichas y portada
 
 El menú muestra hasta seis juegos en dos filas. Antes de registrar el séptimo, añade navegación por páginas. Para la ficha usa `icono` (nombre de una ilustración en `core/arte.js`) y un verbo breve en `sub`. Los dibujos de `figura(tipo, x, y, radio, giro)` usan píxeles y radianes. La portada usa SVG propios y [Fredoka](https://github.com/hafontia/Fredoka-One) local con [licencia OFL](../arte/Fredoka-OFL.txt).
+
+## Reglas que se pueden probar por separado
+
+[Aros](../juegos/aros.js) y [Eco](../juegos/eco.js) usan `ronda`. El adaptador conserva la cuenta atrás, el marcador, el reloj de `play` y la pantalla de resultado. Puedes seguir usando `withCountdown` si necesitas dibujarlos de otra manera.
+
+- `crear()` devuelve el estado inicial con `puntos`. Acepta una función de azar opcional para reproducir una partida en pruebas.
+- `entrada()` lee solo los gestos o manos que necesita el juego.
+- `actualizar(estado, {ms, nueva, valida, ...entrada})` cambia el estado y puede devolver el nombre de un sonido. Al interrumpir la partida recibe solo `{valida:false}`. En ese caso anula el gesto pendiente y vuelve sin tocar los puntos.
+- `dibujar(estado, ms, entrada)` pinta la escena. El adaptador ya ha puesto el fondo. Al terminar el tiempo ya no se evalúan aciertos.
+
+Ejecuta `node pruebas/juegos.test.js` para comprobar los dos juegos con señales artificiales.
