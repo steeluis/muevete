@@ -109,4 +109,4 @@ function actualizarAcciones(now){
 }
 
 // Al empezar cada partida se ponen los contadores a cero
-function reiniciarAcciones(){ ACC._ladoBrazo = null; ACC._ultimoPaso = 0; ACC._nAg = ACC._nAire = 0; ACC.agachado = ACC.enElAire = false; ACC.pasos = 0; ACC._tiempos = []; ACC._lado = null; }
+function reiniciarAcciones(){ ACC._ev.clear(); ACC.ritmo = 0; ACC._ladoBrazo = null; ACC._ultimoPaso = 0; ACC._nAg = ACC._nAire = 0; ACC.agachado = ACC.enElAire = false; ACC.pasos = 0; ACC._tiempos = []; ACC._lado = null; }

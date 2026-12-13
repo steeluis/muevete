@@ -1,0 +1,45 @@
+// Motor real con cámara y reloj controlados. Uso: node pruebas/partida.test.js
+const assert = require("node:assert/strict"), fs = require("node:fs"), vm = require("node:vm");
+const canvas = { getContext: () => new Proxy({}, {get: () => () => {}}) };
+const video = {readyState:2, currentTime:1};
+const entorno = vm.createContext({
+  document:{getElementById:id=>id === "video" ? video : canvas, createElement:()=>canvas},
+  innerWidth:960, innerHeight:540, devicePixelRatio:1, addEventListener(){},
+  mapPoint:p=>p, sonido(){}, drawSkeleton(){}, CAL:null, videoPrueba:video, assert,
+});
+for (const archivo of ["motor", "acciones", "interfaz"])
+  vm.runInContext(fs.readFileSync(__dirname + "/../core/" + archivo + ".js","utf8"), entorno);
+
+vm.runInContext(`
+mode = "cam";
+const puntos = simBody().map(({x,y,v})=>({x:1-x,y,visibility:v}));
+let visible = true;
+landmarker = {detectForVideo:()=>({landmarks:visible ? [puntos] : []})};
+let t = 1000, cortes = 0;
+const tiempos = [];
+scene = play(()=>({draw:now=>tiempos.push(now), interrumpir(){ cortes++; }}));
+function avanzar(ms, nueva=true){
+  if (nueva) videoPrueba.currentTime += .033;
+  t += ms; readBody(t); scene.draw(t);
+}
+avanzar(0); avanzar(33);
+avanzar(16,false);
+assert(poseValida && !poseNueva);
+visible=false; avanzar(17);
+assert(body && !poseValida, "se conserva el dibujo, no la entrada");
+visible=true; avanzar(130);
+assert.deepEqual(tiempos,[1000,1033,1049,1049]);
+avanzar(450,false);
+assert(!body && !poseValida, "el vídeo congelado debe caducar");
+avanzar(1600,false);
+assert.equal(cortes,2);
+mode="sim"; mouse={x:.18,y:.62};
+avanzar(100); avanzar(HOLD_MS+1); avanzar(16); avanzar(33);
+assert.deepEqual(tiempos.slice(-2),[1049,1082],"la pausa no consume tiempo de juego");
+for (const lado of [-1,0,1]) {
+  keys.arrowleft=lado===-1; keys.arrowright=lado===1;
+  readBody(t+=33); actualizarAcciones(t);
+  assert.equal(ACC.inclinacion,lado);
+}
+`, entorno);
+console.log("partida: todo bien");

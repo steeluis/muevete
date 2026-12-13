@@ -85,7 +85,8 @@ function simBody(){
   const p = Array.from({length:33}, () => ({ x:cx, y:hy, v:1 }));
   const sh = hy + .12, hip = sh + .25, kn = hip + .17, an = kn + .17;
   const set = (i,x,y) => { p[i] = { x, y, v:1 }; };
-  set(NOSE, cx, hy); set(LSH, cx-.07, sh); set(RSH, cx+.07, sh); set(LHIP, cx-.05, hip); set(RHIP, cx+.05, hip);
+  const lado = Number(!!keys.arrowright) - Number(!!keys.arrowleft);
+  set(NOSE, cx + lado*.09, hy); set(LSH, cx-.07, sh); set(RSH, cx+.07, sh); set(LHIP, cx-.05, hip); set(RHIP, cx+.05, hip);
   const both = keys["s"];
   const arm = (shI, elI, wrI, side, up) => {
     const sx = p[shI].x;
@@ -133,6 +134,8 @@ const suavizar = (pts, t) => pts.map((q, i) => ({ x: filtros[i].x(q.x, t), y: fi
 // última postura este tiempo en vez de hacerla desaparecer.
 const TOLERANCIA_PERDIDA_MS = 400;
 let lastSeen = -1e9;
+// Una postura retenida sirve para dibujar. Solo una muestra nueva puede confirmar un gesto.
+let poseNueva = false, poseValida = false;
 let rawBody = null;        // puntos tal cual los ve la cámara (sin el ajuste de alcance), ya suavizados
 let crudo = null;          // los mismos puntos SIN suavizar: los usa el detector de movimientos (más rápido)
 // ¿Es una postura creíble? Si estás fuera de cuadro, el modelo a veces «se inventa» un cuerpo
@@ -150,7 +153,8 @@ function posturaFiable(p){
   return true;
 }
 function readBody(now){
-  if (mode === "sim") { rawBody = crudo = simBody(); body = rawBody.map(mapPoint); return; }
+  poseNueva = false;
+  if (mode === "sim") { poseNueva = poseValida = true; rawBody = crudo = simBody(); body = rawBody.map(mapPoint); return; }
   if (mode === "cam" && landmarker && video.readyState >= 2 && video.currentTime !== lastVT) {
     lastVT = video.currentTime;
     const r = landmarker.detectForVideo(video, now);
@@ -163,9 +167,13 @@ function readBody(now){
       rawBody = suavizar(crudo, now);   // el suavizado es para que Muvi y el cursor no tiemblen
       body = rawBody.map(mapPoint);   // mapPoint (calibrar.js) adapta la pantalla a tu alcance
       lastSeen = now;
-    } else if (now - lastSeen > TOLERANCIA_PERDIDA_MS) {
-      rawBody = crudo = body = null;   // solo se da por perdida si falta más de un momento
-    }                                 // si es un parpadeo corto, se mantiene la última postura
+      poseNueva = poseValida = true;
+    } else poseValida = false;
+  }
+  // También caduca si se congela el vídeo y nunca llega otro resultado del detector.
+  if (now - lastSeen > TOLERANCIA_PERDIDA_MS) {
+    poseValida = false;
+    rawBody = crudo = body = null;
   }
 }
 const vis = (i) => body && body[i] && body[i].v > .5;

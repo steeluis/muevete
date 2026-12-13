@@ -29,7 +29,7 @@ function gameDodge(){
       drawSkeleton(ducking ? "#3ddc97" : null, .55);
       if (cx !== null) ctx.restore();
       for (const w of walls) {
-        const k = (now - w.t)/w.dur;            // 0 lejos, 1 llega a ti
+        const k = Math.min(1, (now - w.t)/w.dur);            // 0 lejos, 1 llega a ti
         const s = .15 + .85*k*k;                // tamaño en perspectiva
         ctx.globalAlpha = clamp(.6 + k, 0, 1);   // visibles desde lejos
         if (w.type === "duck") {
@@ -44,7 +44,7 @@ function gameDodge(){
           if (k > .3) { ctx.globalAlpha = 1; text(w.x < .5 ? "→" : "←", bx, .9, .07, "#5ab4ff"); }
         }
         ctx.globalAlpha = 1;
-        if (k >= 1 && !w.done) { w.done = true;
+        if (k >= 1 && poseNueva && !w.done) { w.done = true;
           let ok;
           if (w.type === "duck") ok = ducking;
           else {

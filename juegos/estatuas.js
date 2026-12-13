@@ -21,14 +21,14 @@ function gamePoses(){
     const next = (now) => { let i; do i = Math.floor(rand(0, POSES.length)); while (i === lastIdx); lastIdx = i;
       cur = POSES[i]; curT = now; holdT = null; result = null; };
     next(t0);
-    return { draw(now){
+    return { interrumpir(){ holdT = null; }, draw(now){
       const prog = 1 - (end-now)/(ROUND_S*1000), limit = 3200 - prog*1200;
       drawBg("poses", now);
       const need = [NOSE, LSH, RSH, LWR, RWR];
-      const ok = body && need.every(i => body[i]) && !result && cur.test(body);
+      const ok = body && need.every(vis) && handVis(LWR) && handVis(RWR) && !result && cur.test(body);
       drawSkeleton(ok ? "#3ddc97" : null);
       if (!result) {
-        if (ok) { holdT ??= now; if (now - holdT > 500) { result = "ok"; resT = now; sonido("bien"); score += 1 + Math.round((limit - (now-curT))/1000); } }
+        if (ok) { holdT ??= now; if (poseNueva && now - holdT > 500) { result = "ok"; resT = now; sonido("bien"); score += 1 + Math.round((limit - (now-curT))/1000); } }
         else holdT = null;
         if (!result && now - curT > limit) { result = "fail"; resT = now; sonido("mal"); }
         instruccion(cur.name, "#3ddc97");

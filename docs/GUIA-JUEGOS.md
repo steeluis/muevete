@@ -115,3 +115,9 @@ Durante el 3-2-1, un Muvi blanco y transparente hace el movimiento del juego con
 ## Cuando no te ve bien
 
 Si la postura no es creíble (cabeza por debajo de los hombros, hombros cruzados, tamaño imposible...) o los puntos salen de la imagen, se trata como si no te viera (`posturaFiable()` en `core/motor.js`): `body` pasa a `null` y Muvi desaparece. Si en un juego no te ve más de 1,5 s, el juego se pausa solo. Los juegos deben comprobar `body` antes de usarlo y no castigar a la jugadora cuando es `null`.
+
+## Reloj y entrada de partida
+
+Usa el `now` que recibe el juego. El reloj se congela al pausar o perder la pose. Si la cámara deja de enviar imágenes, la postura también caduca. `poseValida` permite mantener la interacción entre detecciones. `poseNueva` indica una medición distinta, imprescindible para confirmar un acierto. Los eventos de `ACC` ya se borran entre mediciones. Puedes devolver `interrumpir()` junto a `draw(now)` para soltar una postura o exigir volver al centro tras una pausa o pérdida de señal.
+
+En Modo prueba, las flechas izquierda y derecha simulan la inclinación sin desplazar los hombros. Comprueba los gestos con `node pruebas/acciones.test.js` y la pausa, el vídeo congelado y la recuperación con `node pruebas/partida.test.js`.

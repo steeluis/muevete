@@ -4,8 +4,12 @@
 // =================== Bucle principal ===================
 function loop(now){
   readBody(now);
-  actualizarAcciones(now);          // acciones.js: agacharse, saltar, correr...
-  ctx.clearRect(0,0,W,H);
+  if (poseNueva) actualizarAcciones(now);
+  else {
+    ACC._ev.clear();
+    if (!poseValida) ACC._nAg = ACC._nAire = 0;
+  }          // acciones.js: agacharse, saltar, correr...
+  // Las escenas pintan todo el fondo. Conservamos el último dibujo para la pausa automática.
   scene.draw(now);
   if (!scene.sinEncuadre) dibujarEncuadre(now);   // encuadre.js: ventanita con tu silueta
   if (innerHeight > innerWidth) {
@@ -20,7 +24,7 @@ function start(m){
   $("setup").classList.add("hidden");
   const help = $("help"); help.classList.remove("hidden");
   help.textContent = m === "sim"
-    ? "Modo prueba: ratón = cabeza y mano · A/D = brazo izq./der. arriba · S = brazos en cruz · C = agacharse · J = saltar · espacio repetido = correr · Esc = pausa"
+    ? "Modo prueba: ratón = cabeza y mano · A/D = brazo izq./der. arriba · S = brazos en cruz · C = agacharse · J = saltar · ←/→ = inclinarse · espacio = correr · Esc = pausa"
     : "Toca la pantalla o usa el botón Pausa para salir de un juego";
   requestAnimationFrame(loop);
 }

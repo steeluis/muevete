@@ -75,7 +75,7 @@ function calibrar(next = () => menu()){
       return;
     }
     const st = steps[step];
-    const good = st.check();
+    const good = poseValida && st.check();
     text(`Paso ${step + 1} de ${steps.length}`, .5, .07, .03, "#c9d1f0");
     text(st.title, .5, .16, .08, "#ffd23f");
     const h = st.hint();
@@ -85,6 +85,6 @@ function calibrar(next = () => menu()){
     const k = holdT ? clamp((now - holdT) / HOLD, 0, 1) : 0;
     ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(.3*W, .92*H, .4*W, .025*H);
     ctx.fillStyle = "#3ddc97"; ctx.fillRect(.3*W, .92*H, .4*W*k, .025*H);
-    if (k >= 1) { st.record?.(); holdT = null; step++; if (step >= steps.length) doneT = now; }
+    if (k >= 1 && poseNueva) { st.record?.(); holdT = null; step++; if (step >= steps.length) doneT = now; }
   }};
 }

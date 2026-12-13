@@ -13,7 +13,7 @@ function gameStars(){
         items.push({ x:rand(.08,.92), y:-.05, vy:rand(.17,.3)+prog*.15, bomb: Math.random() < .2 + prog*.1, r:.045, rot:rand(0,6) }); }
       const hs = handsList(), asp = W/H;
       for (const it of items) { it.y += it.vy*dt; it.rot += dt*2;
-        for (const h of hs) if (Math.hypot((it.x-h.x)*asp, it.y-h.y) < it.r + .06) {
+        for (const h of hs) if (poseNueva && Math.hypot((it.x-h.x)*asp, it.y-h.y) < it.r + .06) {
           it.dead = true; score += it.bomb ? -3 : 1; sonido(it.bomb ? "mal" : "bien"); fx.push({ x:it.x, y:it.y, t:now, good:!it.bomb }); break; }
         if (it.y > 1.1) it.dead = true; }
       items = items.filter(i => !i.dead); fx = fx.filter(f => now - f.t < 450);

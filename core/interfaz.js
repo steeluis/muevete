@@ -11,7 +11,7 @@ function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x*W, y*H, w*W, h*H
 function hud(score, timeLeft, extra=""){
   text(`${score}`, .04, .07, .07, "#ffd23f", "left");
   text(`${Math.max(0,Math.ceil(timeLeft))}`, .96, .07, .07, "#f4f6ff", "right");
-  if (extra) text(extra, .5, .07, .045);
+  if (extra) text(extra, .29, .07, .045, "#fff", "center", .21);
 }
 // Instrucción corta arriba en el centro: qué movimiento hay que hacer AHORA («¡Agáchate!»)
 function instruccion(t, color="#ffd23f"){
@@ -28,7 +28,7 @@ function holdButtons(btns, now, soloCerca = false){
   // soloCerca: en los juegos, la mano solo se dibuja al acercarla al botón (si no, flota suelta sobre el juego)
   // Solo se carga UN botón a la vez. Si ya hay uno cargándose, manda ese mientras alguna mano siga encima.
   // Si no hay ninguno, empieza el de la mano más alta (la que se ha levantado para elegir).
-  const hs = handsList();
+  const hs = poseValida ? handsList() : [];
   const inside = (h, b) => h.x > b.x && h.x < b.x+b.w && h.y > b.y && h.y < b.y+b.h;
   let act = btns.find(b => b.t0 && hs.some(h => inside(h, b)));
   if (!act) {
@@ -45,7 +45,7 @@ function holdButtons(btns, now, soloCerca = false){
     // (la carga se ve solo en el anillo de la mano; el botón solo se ilumina)
     text(b.label, b.x+b.w/2, b.y+b.h*(b.sub ? .38 : .5), b.size || .05, "#f4f6ff", "center", b.w*.9);
     if (b.sub) text(b.sub, b.x+b.w/2, b.y+b.h*.72, .03, "#c9d1f0", "center", b.w*.9);
-    if (k >= 1) { b.t0 = null; sonido("boton"); b.onPick(); return true; }
+    if (k >= 1 && poseNueva) { b.t0 = null; sonido("boton"); b.onPick(); return true; }
   }
   const cerca = (h) => btns.some(b => h.x > b.x - .12 && h.x < b.x+b.w + .12 && h.y > b.y - .12 && h.y < b.y+b.h + .15);
   for (const p of hs) {
@@ -123,15 +123,15 @@ function resultScreen(title, score, again){
     BTN(.2, .6, "Otra vez", () => { scene = play(again); }, "#3ddc97"),
     BTN(.54, .6, "Menú", () => { scene = menu(); }),
   ];
-  let best = score;
-  try { best = Math.max(score, leerRecord(title)); } catch {}
-  guardarRecord(title, best);           // récord de la jugadora actual (perfiles.js)
-  if (score >= best && score > 0) sonido("record");
+  let best = 0;
+  try { best = leerRecord(title); } catch {}
+  guardarRecord(title, Math.max(score, best));           // récord de la jugadora actual (perfiles.js)
+  if (score > best) sonido("record");
   return { draw(now){
     drawBg("menu", now); drawSkeleton(null, .45);
     text(title, .5, .16, .06, "#c9d1f0");
     text(`${score} puntos`, .5, .3, .11, "#ffd23f");
-    text(score >= best && score > 0 ? "¡Nuevo récord!" : `Récord: ${best}`, .5, .43, .045);
+    text(score > best ? "¡Nuevo récord!" : `Récord: ${best}`, .5, .43, .045);
     const left = AUTO_S - (now - t0)/1000;
     text(`Vuelta al menú en ${Math.max(0, Math.ceil(left))} s`, .5, .86, .03, "#c9d1f0");
     if (holdButtons(btns, now)) return;
@@ -142,14 +142,20 @@ function resultScreen(title, score, again){
 // ---------- Partida con pausa ----------
 // Envuelve un juego: reloj propio (se congela en pausa) y botón de pausa arriba en el centro.
 function play(make){
-  let perdidoDesde = null, inner = make(), paused = false, pausedTotal = 0, pausedAt = 0, snap = null, lastNow = 0;
+  const inner = make();
+  let perdidoDesde = null, paused = false, reloj = null, anterior = null, snap = null;
+  const capturar = () => {
+    if (snap) return;
+    snap = document.createElement("canvas"); snap.width = W; snap.height = H;
+    snap.getContext("2d").drawImage(cv, 0, 0);
+    inner.interrumpir?.();
+  };
   const pauseBtn = BTN(.42, .02, "II Pausa", () => pause(), "#ffffff", .16, .1, { size:.035 });
   const pause = () => {
     if (paused) return;
-    paused = true; pausedAt = lastNow;
-    snap = document.createElement("canvas"); snap.width = W; snap.height = H; snap.getContext("2d").drawImage(cv, 0, 0);
+    paused = true; capturar(); pauseBtn.t0 = null;
   };
-  const resume = () => { pausedTotal += lastNow - pausedAt; paused = false; snap = null; };
+  const resume = () => { paused = false; perdidoDesde = null; anterior = null; };
   const menuBtns = [
     BTN(.06, .55, "Seguir", resume, "#3ddc97"),
     BTN(.37, .55, "Reiniciar", () => { scene = play(make); }, "#ffd23f"),
@@ -159,13 +165,23 @@ function play(make){
     pause,
     encuadrePuntos: JUEGOS.find(j => j.make === make)?.puntos || null,   // encuadre.js: ventanita pequeña
     draw(now){
-      lastNow = now;
-      // Si deja de verte más de 1,5 s, el juego se pausa solo (así no pierdes vidas ni puntos sin estar)
-      if (!paused && mode === "cam") {
-        if (body) perdidoDesde = null; else if ((perdidoDesde ??= now) && now - perdidoDesde > 1500) { perdidoDesde = null; pause(); }
+      reloj ??= now;
+      if (!paused && !poseValida) {
+        perdidoDesde ??= now;
+        anterior = pauseBtn.t0 = null;
+        capturar();
+        if (now - perdidoDesde < 1500) {
+          ctx.drawImage(snap, 0, 0);
+          noBodyWarning();
+          return;
+        }
+        pause();
       }
       if (!paused) {
-        inner.draw(now - pausedTotal);
+        if (anterior !== null) reloj += now - anterior;
+        anterior = now; perdidoDesde = null;
+        if (snap) { ACC._ev.clear(); snap = null; }
+        inner.draw(reloj);
         if (scene === self) holdButtons([pauseBtn], now, true);   // el juego pudo terminar y cambiar de escena
         return;
       }
@@ -183,7 +199,7 @@ function play(make){
 // Cuenta atrás común antes de cada juego
 function withCountdown(name, howTo, run, bgKind="menu"){
   let t0 = null, started = null, ultimoTic = 0;
-  return { draw(now){
+  return { interrumpir(){ started?.interrumpir?.(); }, draw(now){
     t0 ??= now;
     const k = (now - t0)/1000;
     if (k < 4) {
@@ -192,7 +208,7 @@ function withCountdown(name, howTo, run, bgKind="menu"){
       const demo = JUEGOS.find(j => j.label === name)?.demo;
       const tx = demo ? .36 : .5, mw = demo ? .6 : .92;
       drawBg(bgKind, now); drawSkeleton(null, demo ? .5 : 1);
-      if (demo) dibujarDemo(demo, now);
+      if (demo) dibujarDemo(demo, now - t0);
       text(name, tx, .3, .09, "#ffd23f", "center", mw); text(howTo, tx, .42, .038, "#f4f6ff", "center", mw);
       text(String(Math.ceil(4-k)), tx, .62, .16); return; }
     if (!started) { reiniciarAcciones(); sonido("go"); started = run(now); }
