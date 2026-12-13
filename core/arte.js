@@ -19,6 +19,12 @@ function figura(tipo, x, y, radio, giro=0){
     trazo("M-35-11L-13-15-3-34",null,"#fff9b4",5);
     trazo("M-12-5v7 M12-5v7",null,tinta,7);
     trazo("M-6 7Q0 14 6 7",null);
+  } else if (tipo === "sandia") {
+    trazo("M-49-16A50 50 0 0 0 49 4Z","#43d798");
+    trazo("M-42-15A43 43 0 0 0 42 3Z","#ff4968","#fff6ac",5);
+    trazo("M-28-3l-2 4M-13 12l-1 5M4 5v4M17 16l2 4M29 9l2 3",null,tinta,5);
+    trazo("M-33-28L42-14",null,"white",6);
+    trazo("M4-34l4-13M23-29l8-10M-14-36l-4-10",null,"#ffdf49",5);
   } else if (tipo === "cohete") {
     trazo("M-10 26Q-11 45 0 58Q11 45 10 26","#ff8739");
     trazo("M-6 28L0 47 6 28","#ffef76",null);

@@ -23,6 +23,27 @@ function bgLayer(kind){
     g.fillStyle = grad([[0, "#0b1a4a"], [.6, "#3b2a6e"], [1, "#6b3a73"]]); g.fillRect(0, 0, W, H);
     g.fillStyle = "#fff6d6"; g.beginPath(); g.arc(W*.82, H*.2, H*.07, 0, 7); g.fill();
     hills(.78, .04, "#2a1f55", 1); hills(.86, .03, "#1a1440", 3);
+  } else if (kind === "tropical") {
+    g.fillStyle=grad([[0,"#301c68"],[.5,"#a34799"],[.81,"#ff946e"],[1,"#ffdf84"]]);
+    g.fillRect(0,0,W,H);
+    g.fillStyle="#ffdf94"; g.beginPath(); g.arc(W*.84,H*.76,H*.116,0,7); g.fill();
+    hills(.845,.043,"#ac447f",3);
+    g.fillStyle=grad([[.82,"#3e94ad"],[1,"#225287"]]); g.fillRect(0,.82*H,W,.18*H);
+    for (let i=0;i<8;i++){
+      g.fillStyle="rgba(255,215,146,.7)";
+      g.fillRect(W*.84-H*(.1-i*.012),(.825+i*.016)*H,H*(.19-i*.022),.005*H);
+    }
+    // Las hojas enmarcan el escenario y dejan despejada la trayectoria de la fruta.
+    for (const lado of [0,1]){
+      g.save(); g.translate(lado*W,H); g.scale(lado ? -H : H,H);
+      for (let i=0;i<6;i++) {
+        g.rotate(.275); g.fillStyle=i%2 ? "#123563" : "#1d546f";
+        const largo=.35+i%3*.065;
+        g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(-.12,-.24,0,-largo);
+        g.quadraticCurveTo(.1,-.28,0,0); g.fill();
+      }
+      g.restore();
+    }
   } else if (kind === "dodge") {
     g.fillStyle = grad([[0, "#12062b"], [.5, "#2b0f4d"], [1, "#12062b"]]); g.fillRect(0, 0, W, H);
     g.strokeStyle = "rgba(255,77,170,.55)"; g.lineWidth = 2*DPR;

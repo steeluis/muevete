@@ -39,3 +39,10 @@ En este vídeo de baile guiado, la misma señal de quedarse quieto alterna con p
 ## Primera prueba en Muévete
 
 Empezaría por **Estatuas**. Según la [guía de juegos](GUIA-JUEGOS.md), Muvi ya demuestra los gestos en la cuenta atrás. Compararía la versión original con la de esta rama, que mantiene la sombra objetivo en cada turno, sin cambiar los tiempos. Con la tele sin sonido y la cámara a 1–2 metros, observaría si los niños de 5–8 y de 9–12 años levantan el brazo correcto al primer intento y si eligen «Otra vez» por iniciativa propia.
+
+## Qué aportan las guías de diseño a Frutazo
+
+- [Frontend Design de Anthropic](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) propone dar identidad propia a la experiencia y dirigir la atención con el movimiento. En Frutazo el paisaje tropical permanece quieto, la mano deja una estela y la sandía de la demostración se parte justo al cruzarla.
+- [Taste Skill de Leonxlnx](https://github.com/Leonxlnx/taste-skill/blob/main/skills/taste-skill/SKILL.md) es una guía independiente para webs. Aprovechamos su propuesta de comparar la interfaz anterior y la nueva en el navegador. Al revisar la grabación, las instrucciones verdes de calibración se confundían con Muvi y el número de página caía sobre el planeta. Ambos textos tienen ahora un fondo oscuro.
+
+La prueba pendiente es enseñar la demostración sin leer las instrucciones. Si los niños dejan la mano quieta como en Estrellas, hay que reforzar visualmente la diferencia entre tocar y barrer.

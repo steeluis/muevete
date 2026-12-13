@@ -52,6 +52,7 @@ function dibujarDemo(tipo, now, cx = .78){
   const pasos = DEMOS[tipo]; if (!pasos) return;
   const n = Math.floor(now / PASO_DEMO_MS), paso = pasos[n % pasos.length], f = (now % PASO_DEMO_MS) / PASO_DEMO_MS;
   dibujarEjemplo(cx, paso.pose(f), .65);
+  paso.dibujar?.(f, cx);
   text(paso.palabra, cx, .14, .06, "#ffd23f");
 }
 

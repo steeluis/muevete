@@ -78,7 +78,7 @@ Los movimientos los detecta `core/acciones.js` y significan lo mismo en todos lo
 
 **Dibujo** (posiciones y tamaños en fracciones de pantalla, de 0 a 1)
 
-- `drawBg(tipo, now)`: fondo ilustrado. Tipos: `"menu"`, `"stars"`, `"dodge"`, `"poses"`, `"rocket"`.
+- `drawBg(tipo, now)`: fondo ilustrado. Tipos: `"menu"`, `"stars"`, `"dodge"`, `"poses"`, `"rocket"` o `"tropical"`.
 - `drawSkeleton(colorResaltado, opacidad)`: dibuja a Muvi copiando al jugador.
 - `text(texto, x, y, tamaño, color, alineación)`: texto con sombra que siempre cabe en pantalla.
 - `hud(puntos, segundosRestantes, extra)`: marcador arriba.
@@ -124,7 +124,7 @@ En Modo prueba, las flechas izquierda y derecha simulan la inclinación sin desp
 
 ## Fichas y portada
 
-El menú muestra hasta seis juegos en dos filas. Antes de registrar el séptimo, añade navegación por páginas. Para la ficha usa `icono` (nombre de una ilustración en `core/arte.js`) y un verbo breve en `sub`. Los dibujos de `figura(tipo, x, y, radio, giro)` usan píxeles y radianes. La portada usa SVG propios y [Fredoka](https://github.com/hafontia/Fredoka-One) local con [licencia OFL](../arte/Fredoka-OFL.txt).
+El menú agrupa automáticamente cuatro fichas por página según el orden de los scripts de juegos. «Más juegos» avanza y «Volver» regresa a la primera. Al salir de la partida se conserva la página elegida. Para la ficha usa `icono` (nombre de una ilustración en `core/arte.js`) y un verbo breve en `sub`. Los dibujos de `figura(tipo, x, y, radio, giro)` usan píxeles y radianes. La portada usa SVG propios y [Fredoka](https://github.com/hafontia/Fredoka-One) local con [licencia OFL](../arte/Fredoka-OFL.txt).
 
 ## Reglas que se pueden probar por separado
 
@@ -136,3 +136,9 @@ El menú muestra hasta seis juegos en dos filas. Antes de registrar el séptimo,
 - `dibujar(estado, ms, entrada)` pinta la escena. El adaptador ya ha puesto el fondo. Al terminar el tiempo ya no se evalúan aciertos.
 
 Ejecuta `node pruebas/juegos.test.js` para comprobar los dos juegos con señales artificiales.
+
+## Cortes de Frutazo
+
+En [Frutazo](../juegos/frutazo.js) cada muñeca conserva su propio rastro de 160 ms. Un barrido se compara con el desplazamiento de la fruta en el mismo intervalo entre las dos últimas detecciones. Así se puede cortar una fruta entera de un lado al otro incluso con pocas imágenes de cámara. Una muñeca oculta pierde su rastro y una interrupción borra ambos. El modo de prueba solo usa la mano del ratón, porque el movimiento del ratón también arrastra el cuerpo simulado.
+
+La demostración admite un dibujo opcional `dibujar(f, cx)` sobre Muvi, sincronizado con `pose(f)`. Frutazo lo usa para partir la sandía cuando la mano cruza el centro. Prueba los gestos y la puntuación con `node pruebas/frutazo.test.js`.

@@ -2,7 +2,7 @@
 
 Juegos con el cuerpo usando la cámara del móvil o del ordenador. La detección de pose usa MediaPipe Pose Landmarker en el navegador; el vídeo no sale del dispositivo.
 
-Juegos: Estrellas, Esquiva, Estatuas, Cohete, Aros y Eco. En el menú se elige levantando la mano y manteniéndola sobre un juego.
+Juegos: Frutazo, Estrellas, Esquiva, Estatuas, Cohete, Aros y Eco. En el menú se elige levantando la mano y manteniéndola sobre un juego. Usa «Más juegos» para pasar a la segunda página.
 
 ## Cómo está organizado
 
@@ -14,7 +14,7 @@ Para añadir un juego, sigue [docs/GUIA-JUEGOS.md](docs/GUIA-JUEGOS.md) y parte 
 
 ## Probar esta rama
 
-Abre [index.html](index.html) en un navegador y elige **Modo prueba**. Centra el ratón, mantén S y después A+D para calibrar. Las flechas simulan la inclinación en Aros. Para jugar con cámara, usa HTTPS o localhost y conexión para cargar el detector la primera vez.
+Abre [index.html](index.html) en un navegador y elige **Modo prueba**. Centra el ratón, mantén S y después A+D para calibrar. Las flechas simulan la inclinación en Aros. En Frutazo, cruza la fruta con el ratón sin hacer clic. Con cámara puedes usar cualquiera de las manos. Cada fruta suma un punto y las que cortes en los 400 ms siguientes valen dos. Para jugar con cámara, usa HTTPS o localhost y conexión para cargar el detector la primera vez.
 
 Consulta la [revisión del plan y las pruebas de salón](docs/REVISION-PLAN.md) y el [análisis de juegos de movimiento para niños](docs/COMPETENCIA.md).
 

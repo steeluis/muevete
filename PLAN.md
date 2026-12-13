@@ -13,4 +13,4 @@ Documento vivo: https://claude.ai/artifact/9cRaUBjpvqcRFhb2Zz9D3A
 
 ## Piloto del fork
 
-La pausa ya está implementada. En esta rama, las fases 1, 2 y 4 necesitan verificación en el salón. La fase 3 incorpora guías visuales para los cuatro juegos. La fase 5 llega a seis con Aros y Eco. Antes de integrar, seguir la [prueba de salón por edades](docs/REVISION-PLAN.md) y contrastar las [ideas de otros juegos](docs/COMPETENCIA.md) con lo que apetezca repetir.
+La pausa ya está implementada. En esta rama, las fases 1, 2 y 4 necesitan verificación en el salón. La fase 3 incorpora guías visuales para los cuatro juegos. La fase 5 llega a siete con Aros, Eco y Frutazo. El menú se recorre en dos páginas. Antes de integrar, seguir la [prueba de salón por edades](docs/REVISION-PLAN.md) y contrastar las [ideas de otros juegos](docs/COMPETENCIA.md) con lo que apetezca repetir.
